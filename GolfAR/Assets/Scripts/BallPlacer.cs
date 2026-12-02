@@ -11,13 +11,14 @@ using UnityEngine.InputSystem;
 // 1) Point the ray at the real ball and pull the trigger. The ray lands on real surfaces through
 //    Quest 3 depth sensing, or on the floor plane when depth has no answer.
 // 2) Point at the target and pull the trigger. The target line follows the controller's heading.
-// The setup card (SetupPanel, left of the stats card) shows the steps, the "Show target line"
+// The setup card (SetupPanel, left of the stat tiles) shows the steps, the "Show target line"
 // checkbox and, after setup, Re-mark ball / Re-aim buttons. B or Y restarts from step 1.
-// Both cards stay put in the room; point at the bar under one and hold the trigger to move it.
-// The stats card's Show/Hide lines button is clicked the same way as the setup card's controls.
+// The cards and the stat grid stay put in the room; point at the bar under one and hold the
+// trigger to move it. The shot card's Show/Hide lines button, the grid's Edit stats button and,
+// while the stat menu is open, the tiles are clicked the same way as the setup card's controls.
 // A fires a mock shot once setup is done.
 // In the Editor with no headset, the camera is put at a golfer's eye height, setup is skipped,
-// and the mouse clicks the checkbox and drags the cards by their bars.
+// and the mouse clicks the card controls and drags the cards by their bars.
 public class BallPlacer : MonoBehaviour
 {
     [Tooltip("OVRCameraRig > RightControllerAnchor. Filled from the camera rig if empty.")]
@@ -173,7 +174,7 @@ public class BallPlacer : MonoBehaviour
         }
     }
 
-    // Editor preview: the mouse stands in for the ray, to click the checkbox and drag the cards.
+    // Editor preview: the mouse stands in for the ray, to click the card controls and drag the cards.
     void EditorMouse()
     {
 #if ENABLE_INPUT_SYSTEM
@@ -191,7 +192,7 @@ public class BallPlacer : MonoBehaviour
     }
 
     // Finds the nearest card or card handle on the ray, highlights it, and acts on a trigger
-    // pull: a handle starts a drag, a setup card control is clicked. True when a card is hit.
+    // pull: a handle starts a drag, a card control or stat tile is clicked. True when a card is hit.
     bool PointAtCards(Ray pointer, float maxDistance, bool pulled, out Vector3 point)
     {
         GrabHandle hit = null;
@@ -208,9 +209,8 @@ public class BallPlacer : MonoBehaviour
 
         bool onCard = hit != null && hitPart == GrabHandle.Part.Card;
         var element = onCard && hit == panel.Handle ? panel.ElementAt(point) : SetupPanel.Element.None;
-        bool linesButton = onCard && statsPanel != null && hit.Card == statsPanel.Card && statsPanel.LinesButtonAt(point);
+        bool statsControl = statsPanel != null && statsPanel.Hover(onCard ? hit : null, point);
         panel.SetHover(element);
-        if (statsPanel != null) statsPanel.SetLinesButtonHover(linesButton);
         if (hit == null) return false;
 
         if (pulled)
@@ -220,7 +220,7 @@ public class BallPlacer : MonoBehaviour
                 dragging = hit;
                 dragging.BeginDrag(pointer, point);
             }
-            else if (linesButton) statsPanel.PressLinesButton();
+            else if (statsControl) statsPanel.Click(hit, point);
             else Click(element);
         }
         return true;

@@ -19,6 +19,18 @@ namespace ArGolfCoach.Visualization
         public Vector3 Landing { get { return points.Count > 0 ? points[points.Count - 1] : Vector3.zero; } }
         public Vector3 Apex { get { return points.Count > 0 ? points[apexIndex] : Vector3.zero; } }
 
+        /// <summary>Descent angle at landing, in degrees below horizontal. 0 with fewer than two points.</summary>
+        public float LandingAngleDeg
+        {
+            get
+            {
+                int n = points.Count;
+                if (n < 2) return 0f;
+                Vector3 d = points[n - 1] - points[n - 2];
+                return Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg;
+            }
+        }
+
         /// <summary>Position at time t (seconds), interpolated.</summary>
         public Vector3 PositionAt(float t)
         {

@@ -148,6 +148,7 @@ namespace ArGolfCoach.Visualization
             if (clubDelivery != null) clubDelivery.Hide();
             if (statsPanel != null)
             {
+                statsPanel.ForgetShots();
                 statsPanel.ShowWaiting("Waiting for a shot…");
                 statsPanel.SetLinesButton(false, "");
             }

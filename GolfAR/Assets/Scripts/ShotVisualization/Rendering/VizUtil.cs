@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.UI;
 
 namespace ArGolfCoach.Visualization
 {
@@ -21,6 +22,16 @@ namespace ArGolfCoach.Visualization
         public static readonly Color Panel = new Color(0.07f, 0.15f, 0.12f, 0.88f);
         public static readonly Color Good = Hex("C8E25C");
         public static readonly Color Miss = Hex("E8875A");
+
+        // Stat tiles
+        public static readonly Color StatTile = new Color(0.13f, 0.13f, 0.13f, 0.94f);
+        public static readonly Color StatTileHover = new Color(0.24f, 0.24f, 0.24f, 0.96f);
+        public static readonly Color StatTileBorder = new Color(1f, 1f, 1f, 0.14f);
+        public static readonly Color StatTileHoverBorder = new Color(1f, 1f, 1f, 0.85f);
+        public static readonly Color StatLabel = Hex("EE7B30");
+        public static readonly Color StatChange = Hex("9A9A9A");
+        public static readonly Color Check = Hex("2FA84F");
+        public static readonly Color Warning = Hex("FF4D4D");
 
         public static Color Hex(string hex)
         {
@@ -143,6 +154,90 @@ namespace ArGolfCoach.Visualization
             if (o == null) return;
             if (Application.isPlaying) Object.Destroy(o);
             else Object.DestroyImmediate(o);
+        }
+
+        // Texture pixels per canvas pixel in the generated UI sprites.
+        const float SpriteDetail = 2f;
+        static readonly Dictionary<string, Sprite> roundedSprites = new Dictionary<string, Sprite>();
+        static Sprite checkSprite;
+
+        /// <summary>Gives a UI Image rounded corners: filled, or only an outline this many canvas
+        /// pixels wide. The radius is in canvas pixels too. The sprite is generated, so no asset is needed.</summary>
+        public static void MakeRounded(Image image, float radius, float outline = 0f)
+        {
+            image.sprite = RoundedSprite(radius, outline);
+            image.type = Image.Type.Sliced;
+            image.fillCenter = true;
+            image.pixelsPerUnitMultiplier = SpriteDetail;
+        }
+
+        static Sprite RoundedSprite(float radius, float outline)
+        {
+            string key = radius + "/" + outline;
+            if (roundedSprites.TryGetValue(key, out Sprite cached) && cached != null) return cached;
+
+            float r = radius * SpriteDetail, line = outline * SpriteDetail;
+            int corner = Mathf.CeilToInt(r);
+            int size = corner * 2 + 2; // four corners plus a 2-pixel middle that stretches
+            float half = size * 0.5f;
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    // Signed distance to the rounded edge, negative inside.
+                    float qx = Mathf.Abs(x + 0.5f - half) - (half - r);
+                    float qy = Mathf.Abs(y + 0.5f - half) - (half - r);
+                    float d = new Vector2(Mathf.Max(qx, 0f), Mathf.Max(qy, 0f)).magnitude + Mathf.Min(Mathf.Max(qx, qy), 0f) - r;
+                    float a = Mathf.Clamp01(0.5f - d);
+                    if (line > 0f) a *= Mathf.Clamp01(d + line + 0.5f);
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
+                }
+            }
+            Sprite sprite = SpriteFrom(pixels, size, "Rounded " + key, new Vector4(corner, corner, corner, corner));
+            roundedSprites[key] = sprite;
+            return sprite;
+        }
+
+        /// <summary>A white checkmark for UI Images (set preserveAspect).</summary>
+        public static Sprite CheckSprite
+        {
+            get
+            {
+                if (checkSprite != null) return checkSprite;
+                const int size = 64;
+                Vector2 a = new Vector2(0.20f, 0.52f) * size, b = new Vector2(0.42f, 0.30f) * size, c = new Vector2(0.80f, 0.72f) * size;
+                float halfStroke = size * 0.065f;
+                var pixels = new Color32[size * size];
+                for (int y = 0; y < size; y++)
+                {
+                    for (int x = 0; x < size; x++)
+                    {
+                        var p = new Vector2(x + 0.5f, y + 0.5f);
+                        float d = Mathf.Min(SegmentDistance(p, a, b), SegmentDistance(p, b, c)) - halfStroke;
+                        pixels[y * size + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(Mathf.Clamp01(0.5f - d) * 255f));
+                    }
+                }
+                checkSprite = SpriteFrom(pixels, size, "Check", Vector4.zero);
+                return checkSprite;
+            }
+        }
+
+        static float SegmentDistance(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 ab = b - a;
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return Vector2.Distance(p, a + ab * t);
+        }
+
+        static Sprite SpriteFrom(Color32[] pixels, int size, string name, Vector4 border)
+        {
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.name = name;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.SetPixels32(pixels);
+            tex.Apply(false, true);
+            return Sprite.Create(tex, new Rect(0f, 0f, size, size), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, border);
         }
     }
 

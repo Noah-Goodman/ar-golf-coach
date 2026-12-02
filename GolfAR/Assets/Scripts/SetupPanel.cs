@@ -3,10 +3,10 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Setup card, placed in the room just left of the stats card at the same scale, and moved with
-// the bar under it (GrabHandle). Lists the two setup steps, holds the "Show target line"
-// checkbox and, once setup is done, the Re-mark ball and Re-aim buttons. BallPlacer creates it
-// and drives it; clicks are found by ElementAt() so no EventSystem is needed.
+// Setup card, placed in the room just left of the stat tiles at the same scale, with the shot
+// card under it, and moved with the bar under it (GrabHandle). Lists the two setup steps, holds
+// the "Show target line" checkbox and, once setup is done, the Re-mark ball and Re-aim buttons.
+// BallPlacer creates it and drives it; clicks are found by ElementAt() so no EventSystem is needed.
 public class SetupPanel : MonoBehaviour
 {
     public enum Step { MarkBall, Aim, Done }
@@ -18,7 +18,7 @@ public class SetupPanel : MonoBehaviour
 
     const float Width = 560f, Height = 400f, Pad = 32f;
     const float RowHeight = 75f; // 6 cm at 0.0008 m per pixel
-    const float Gap = 0.04f;     // meters between this card and the stats card
+    const float Gap = 0.04f;     // meters between this card, the stat tiles and the shot card
 
     Canvas canvas;
     RectTransform canvasRect;
@@ -34,7 +34,7 @@ public class SetupPanel : MonoBehaviour
     static readonly Color ButtonColor = new Color(1f, 1f, 1f, 0.10f);
     static readonly Color HoverColor = new Color(1f, 1f, 1f, 0.28f);
 
-    // Same font, colors and scale as the stats card; sits to its left with the tops lined up.
+    // Same font, colors and scale as the stats panel; sits left of its tiles with the tops lined up.
     public void Build(ShotStatsPanel stats)
     {
         if (canvas != null) return;
@@ -121,8 +121,9 @@ public class SetupPanel : MonoBehaviour
         return Element.Background;
     }
 
-    // Placed once: beside the in-room stats card with the tops lined up, or in front of the
-    // player when there is none. After that only the handle moves it.
+    // Placed once: left of the in-room stat tiles with the tops lined up and the shot card stacked
+    // under it, or in front of the player when the stats aren't in the room. After that only the
+    // handle moves it.
     void LateUpdate()
     {
         if (canvas == null || spawned) return;
@@ -130,12 +131,11 @@ public class SetupPanel : MonoBehaviour
         if (stats != null && stats.placement == ShotStatsPanel.Placement.InRoom)
         {
             if (!stats.Spawned) return;
-            Transform s = stats.Card;
-            Vector2 statsSize = stats.sizePixels * stats.metersPerPixel;
+            Transform grid = stats.Grid;
+            Vector3 topRight = stats.TilesTopLeft - grid.right * Gap;
             Vector2 size = new Vector2(Width, Height) * metersPerPixel;
-            t.SetPositionAndRotation(
-                s.position - s.right * (statsSize.x * 0.5f + Gap + size.x * 0.5f) + s.up * (statsSize.y - size.y) * 0.5f,
-                s.rotation);
+            t.SetPositionAndRotation(topRight - grid.right * (size.x * 0.5f) - grid.up * (size.y * 0.5f), grid.rotation);
+            stats.PlaceShotCard(topRight - grid.up * (size.y + Gap), grid.rotation);
         }
         else
         {
