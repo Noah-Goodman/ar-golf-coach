@@ -1,6 +1,6 @@
 # GolfAR
 
-Mixed reality golf coach for Meta Quest 3. You hit a real ball with a real club. A Garmin R10 measures the shot, and the headset draws the ball flight, a face/path impact diagram at the ball, and a stats card in the top-right of your view, all over passthrough.
+Mixed reality golf coach for Meta Quest 3. You hit a real ball with a real club. A Garmin R10 measures the shot, and the headset draws the ball flight, a face/path impact diagram at the ball, and the shot numbers as floating stat tiles, all over passthrough.
 
 ```
 R10 --Bluetooth--> connector (Mac) --ws://127.0.0.1:8765--> adb reverse --USB--> Quest (R10Receiver) --> visuals
@@ -35,8 +35,8 @@ Components on `ShotVisualization`:
 | Shot Visualization Controller | Receives shots and drives the visuals. Tee Origin = BallAnchor. |
 | Trajectory Visualizer | Animated ball flight and faded trails of the last shots. |
 | Club Delivery Visualizer | Impact diagram: face (orange), path (blue), face-to-path arc. Angles drawn x3. |
-| Shot Stats Panel | Stats card. Placement = In Room: appears in front of you at launch and stays put; grab the bar under it to move it. Its top-right button hides or shows the shot lines. |
-| Ball Placer | Marks the ball and target with a controller ray, and shows the setup card (left of the stats card) with the steps, the target line checkbox and the redo buttons. Puts the camera at eye height in the Editor. |
+| Shot Stats Panel | Stat tiles, six at a time with the change from the previous shot, and the shot card (shot name, coaching cue, and a button that hides or shows the shot lines). Placement = In Room: both appear in front of you at launch and stay put; grab the bar under one to move it. **Edit stats** above the tiles picks which six show. |
+| Ball Placer | Marks the ball and target with a controller ray, and shows the setup card (left of the stat tiles, above the shot card) with the steps, the target line checkbox and the redo buttons. Puts the camera at eye height in the Editor. |
 | R10 Receiver | Connects to the connector and forwards each shot. |
 | Mock Shot Source | Fake shots for testing. |
 
@@ -47,11 +47,12 @@ Scripts: `Assets/Scripts/` (BallPlacer, R10Receiver) and `Assets/Scripts/ShotVis
 1. Start the connector on the Mac: `cd connector && npm start` (the R10 must not be connected to a phone or OpenGolfSim).
 2. Plug in the Quest and Build And Run (File > Build Profiles > Meta Quest). Keep the cable connected.
 3. In the headset:
-   - The setup card next to the stats card lists the steps. Either controller works; the ray comes from the one whose trigger your finger is on.
+   - The setup card next to the stat tiles lists the steps. Either controller works; the ray comes from the one whose trigger your finger is on.
    - Point the ray at the real ball and pull the trigger. A green ring and ball show where it will be marked. The ray lands on real surfaces through depth sensing (accept the spatial data prompt on first launch); without depth it lands on the floor.
    - Point the controller at your target and pull the trigger. The target line follows the controller while you aim.
    - Put the controller down and hit with your club.
-4. On the setup card, point and pull the trigger to toggle **Show target line**, or to press **Re-mark ball** or **Re-aim**. To move either card, point at the bar under it, hold the trigger, move, and release. **B** or **Y** restarts from marking the ball. Place each new ball on the same spot so the marking stays valid.
+4. On the setup card, point and pull the trigger to toggle **Show target line**, or to press **Re-mark ball** or **Re-aim**. To move a card or the stat tiles, point at the bar under it, hold the trigger, move, and release. **B** or **Y** restarts from marking the ball. Place each new ball on the same spot so the marking stays valid.
+5. To change the stats, press **Edit stats** above the tiles. Every stat is laid out; tap a tile to pick or drop it (up to six), then press **Done**. A new pick takes the slot of the one you dropped. The picks reset to Carry, Side, Club Path, Face Angle, Club Speed and Ball Speed each launch.
 
 ## Testing without the R10
 
@@ -61,9 +62,9 @@ Scripts: `Assets/Scripts/` (BallPlacer, R10Receiver) and `Assets/Scripts/ShotVis
 
 ## Settings worth knowing
 
-- **Shot Stats Panel > Room Offset / Meters Per Pixel**: where the card appears at launch (m, from the eyes) and its size. Defaults 0.25, 0, 1.3 and 0.0008. The setup card uses the same size and appears to its left.
-- **Controller > Hide Lines After Seconds / Line Fade Seconds**: the flight lines and impact diagram fade out this long after the ball lands (10 s, over 1 s). **Hide lines** / **Show lines** on the stats card toggles them; shown lines stay until pressed again, and the next shot starts the 10 s again.
-- **Trajectory Visualizer > Show ...**: ground shadow, target line, apex label and landing marker are turned off, so only the trail, the impact diagram and the card appear.
+- **Shot Stats Panel > Room Offset / Meters Per Pixel / Tile Size Pixels**: where the stat tiles appear at launch (m, from the eyes) and their size. Defaults 0.25, 0, 1.3, 0.0008 and 280 x 210. The setup card uses the same scale and appears to their left, with the shot card under it.
+- **Controller > Hide Lines After Seconds / Line Fade Seconds**: the flight lines and impact diagram fade out this long after the ball lands (10 s, over 1 s). **Hide lines** / **Show lines** on the shot card toggles them; shown lines stay until pressed again, and the next shot starts the 10 s again.
+- **Trajectory Visualizer > Show ...**: ground shadow, target line, apex label and landing marker are turned off, so only the trail, the impact diagram and the stats appear.
 - **Controller > Settings > Distance Scale**: 1 = real size, 0.05 = fits in a room.
 - **Controller > Reveal Stats After Landing**: predict-then-reveal drill.
 - **Ball Placer > Show Direction Line / Direction Line Length**: the target line's starting state (on) and length (5 m).

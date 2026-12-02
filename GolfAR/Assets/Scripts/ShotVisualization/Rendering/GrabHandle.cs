@@ -54,6 +54,14 @@ namespace ArGolfCoach.Visualization
             return h;
         }
 
+        /// <summary>Keeps the bar centered this many canvas pixels from the card's left edge, so it
+        /// stays put when the card gets wider to the right.</summary>
+        public void PinBar(float xFromLeft)
+        {
+            hitArea.anchorMin = hitArea.anchorMax = Vector2.zero;
+            hitArea.anchoredPosition = new Vector2(xFromLeft, hitArea.anchoredPosition.y);
+        }
+
         void OnEnable() { All.Add(this); }
         void OnDisable() { All.Remove(this); IsHeld = false; }
 
