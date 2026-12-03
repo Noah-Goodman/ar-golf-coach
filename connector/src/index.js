@@ -8,6 +8,7 @@ import { createBridgeServer } from './server.js';
 import { createAdbReverse } from './adb.js';
 import { R10 } from './r10.js';
 import { toShotMessage, toStatusMessage } from './toMessage.js';
+import { attachCoach } from './coach.js';
 
 const SHUTDOWN_TIMEOUT_MS = 5000;
 
@@ -120,6 +121,9 @@ async function main() {
     ? `Saved R10 id: ${config.r10Id}`
     : `No saved R10 id in ${CONFIG_PATH}: starting pairing.`);
 
+  const coachShot = attachCoach(server, config, say);
+  server.on('shot', (shot) => { say(`Test shot ${shot.shotId} from Unity`); coachShot(shot); });
+
   server.on('client', ({ connected, remoteAddress }) => {
     say(`WebSocket client ${connected ? 'connected' : 'disconnected'} (${remoteAddress ?? 'unknown'})`);
   });
@@ -147,6 +151,7 @@ async function main() {
     const message = toShotMessage(raw, receivedAt);
     say(formatShotLine(message));
     server.sendShot(message);
+    coachShot(message);
   });
   r10.on('paired', (id) => {
     config = { ...config, r10Id: id };

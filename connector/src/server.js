@@ -20,7 +20,7 @@ class BridgeServer extends EventEmitter {
     super();
     this.#http = httpServer;
     this.#port = httpServer.address().port;
-    // Incoming messages are ignored, so there is no reason to accept large ones.
+    // Incoming messages are only small test shots.
     this.#wss = new WebSocketServer({ server: httpServer, maxPayload: 64 * 1024 });
     // The WebSocketServer re-emits HTTP server errors; an unhandled 'error' would crash the process.
     this.#wss.on('error', () => {});
@@ -62,6 +62,7 @@ class BridgeServer extends EventEmitter {
   #onConnection(ws, req) {
     const remoteAddress = req.socket.remoteAddress ?? null;
     ws.on('error', () => {});
+    ws.on('message', (data) => this.#onMessage(data));
     if (this.#closing) {
       ws.terminate();
       return;
@@ -82,6 +83,15 @@ class BridgeServer extends EventEmitter {
 
     this.emit('client', { connected: true, remoteAddress });
     if (this.#status) this.#send(ws, this.#status);
+  }
+
+  // Unity's test keys send their shot here so the coach can react to it. Zero club speed means no club data.
+  #onMessage(data) {
+    let msg;
+    try { msg = JSON.parse(data.toString()); } catch { return; }
+    if (msg?.type !== 'shot' || !msg.ball) return;
+    if (!(msg.club?.speedMph > 0)) msg.club = {};
+    this.emit('shot', msg);
   }
 
   #send(ws, message) {

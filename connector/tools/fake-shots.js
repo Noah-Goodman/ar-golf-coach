@@ -11,6 +11,7 @@ import { createBridgeServer } from '../src/server.js';
 import { createAdbReverse } from '../src/adb.js';
 import { FLAG } from '../src/decode.js';
 import { toShotMessage, toStatusMessage } from '../src/toMessage.js';
+import { attachCoach } from '../src/coach.js';
 
 const USAGE = 'usage: node tools/fake-shots.js [--interval <seconds>] [--no-club] [--seed <n>] [--port <n>]';
 const DEG = Math.PI / 180;
@@ -156,7 +157,13 @@ async function main() {
 
   send(toStatusMessage({ connected: true, ready: true, state: 'ready', error: null, batteryPct: 100, firmware: 'fake' }));
 
-  const shoot = () => send(toShotMessage(nextRawShot(), Date.now()));
+  const coachShot = attachCoach(server, config, (m) => console.log(`${stamp()}  ${m}`));
+  server.on('shot', (shot) => { console.log(`${stamp()}  test shot ${shot.shotId} from Unity`); coachShot(shot); });
+  const shoot = () => {
+    const shot = toShotMessage(nextRawShot(), Date.now());
+    send(shot);
+    coachShot(shot);
+  };
   const timer = args.interval ? setInterval(shoot, args.interval * 1000) : null;
 
   const rl = readline.createInterface({ input: process.stdin });

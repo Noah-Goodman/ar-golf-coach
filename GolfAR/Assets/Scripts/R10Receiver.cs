@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Net.WebSockets;
 using System.Text;
 using System.Threading;
@@ -16,6 +17,19 @@ public class R10Receiver : MonoBehaviour
     [Serializable] class StatusMsg { public string type, state, error; public bool ready; }
 
     CancellationTokenSource cts;
+    static ClientWebSocket socket; // the open bridge connection, for SendShot
+
+    // Sends a test shot (Unity's 1-6 keys) to the bridge so Chip coaches it.
+    public static void SendShot(ShotData shot)
+    {
+        try
+        {
+            if (socket == null || socket.State != WebSocketState.Open) return;
+            var bytes = Encoding.UTF8.GetBytes(JsonUtility.ToJson(shot));
+            _ = socket.SendAsync(new ArraySegment<byte>(bytes), WebSocketMessageType.Text, true, CancellationToken.None);
+        }
+        catch (Exception e) { Debug.LogWarning("[R10] Could not send test shot: " + e.Message); }
+    }
 
     void OnEnable() { cts = new CancellationTokenSource(); _ = Run(cts.Token); }
     void OnDisable() => cts?.Cancel();
@@ -23,7 +37,7 @@ public class R10Receiver : MonoBehaviour
     async Task Run(CancellationToken token)
     {
         var buffer = new byte[16 * 1024];
-        var message = new StringBuilder();
+        var message = new MemoryStream(); // bytes, so a UTF-8 character split across frames stays intact
 
         while (!token.IsCancellationRequested)
         {
@@ -31,22 +45,23 @@ public class R10Receiver : MonoBehaviour
             {
                 using var ws = new ClientWebSocket();
                 await ws.ConnectAsync(new Uri(url), token);
+                socket = ws;
                 Debug.Log("[R10] Connected to bridge");
 
                 while (ws.State == WebSocketState.Open)
                 {
                     var result = await ws.ReceiveAsync(new ArraySegment<byte>(buffer), token);
                     if (result.MessageType == WebSocketMessageType.Close) break;
-                    message.Append(Encoding.UTF8.GetString(buffer, 0, result.Count));
+                    message.Write(buffer, 0, result.Count);
                     if (!result.EndOfMessage) continue;
-                    Handle(message.ToString());
-                    message.Clear();
+                    Handle(Encoding.UTF8.GetString(message.GetBuffer(), 0, (int)message.Length));
+                    message.SetLength(0);
                 }
             }
             catch (OperationCanceledException) { return; }
             catch (Exception e) { SetStatus("bridge offline (" + e.Message + ")"); }
 
-            message.Clear();
+            message.SetLength(0);
             try { await Task.Delay(2000, token); } catch { return; } // retry
         }
     }
@@ -57,6 +72,11 @@ public class R10Receiver : MonoBehaviour
         {
             var msg = JsonUtility.FromJson<StatusMsg>(json);
             SetStatus(msg.ready ? "R10 ready" : "R10 " + msg.state + (msg.error != null ? " (" + msg.error + ")" : ""));
+            return;
+        }
+        if (json.Contains("\"type\":\"coach\""))
+        {
+            CoachAvatar.Receive(json); // Chip, the AI coach
             return;
         }
         // The bridge sends null for values the R10 didn't measure; JsonUtility needs plain values

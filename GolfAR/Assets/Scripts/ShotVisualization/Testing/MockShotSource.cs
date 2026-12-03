@@ -111,22 +111,23 @@ namespace ArGolfCoach.Visualization
             //                       ball mph launch dir  back  side  club mph face  path  aoa
             switch (index)
             {
-                case 0: Fire(120f, 16.3f, 0.3f, 7000f, 100f, 90f, 0.2f, 0.0f, -4.0f); break;   // straight 7-iron
-                case 1: Fire(150f, 12.0f, 4.5f, 3200f, 1400f, 104f, 6.0f, -2.0f, -1.0f); break; // push slice
-                case 2: Fire(140f, 11.0f, -5.0f, 2600f, 1300f, 98f, -8.0f, 0.5f, -2.0f); break; // pull hook
-                case 3: Fire(125f, 15.5f, 1.5f, 6200f, 450f, 88f, -1.0f, 2.5f, -3.5f); break;   // draw
-                case 4: Fire(98f, 25.0f, -1.5f, 8800f, 500f, 80f, 0.5f, -2.5f, -5.0f); break;   // fade wedge
-                case 5: Fire(70f, 4.0f, 1.0f, 1500f, 200f, 85f, 1.0f, 0.5f, 3.0f); break;       // topped
+                case 0: Fire("7-iron", 120f, 16.3f, 0.3f, 7000f, 100f, 90f, 0.2f, 0.0f, -4.0f); break;   // straight 7-iron
+                case 1: Fire("driver", 150f, 12.0f, 4.5f, 3200f, 1400f, 104f, 6.0f, -2.0f, -1.0f); break; // push slice
+                case 2: Fire("driver", 140f, 11.0f, -5.0f, 2600f, 1300f, 98f, -8.0f, 0.5f, -2.0f); break; // pull hook
+                case 3: Fire("7-iron", 125f, 15.5f, 1.5f, 6200f, 450f, 88f, -1.0f, 2.5f, -3.5f); break;   // draw
+                case 4: Fire("wedge", 98f, 25.0f, -1.5f, 8800f, 500f, 80f, 0.5f, -2.5f, -5.0f); break;   // fade wedge
+                case 5: Fire("7-iron", 70f, 4.0f, 1.0f, 1500f, 200f, 85f, 1.0f, 0.5f, 3.0f); break;       // topped
                 default: Debug.LogWarning("[MockShotSource] No preset " + index); break;
             }
         }
 
-        void Fire(float ballMph, float launch, float dir, float back, float sideAbs,
+        void Fire(string clubName, float ballMph, float launch, float dir, float back, float sideAbs,
                   float clubMph, float face, float path, float aoa)
         {
             var shot = new ShotData
             {
                 type = "shot",
+                clubName = clubName,
                 shotId = nextId++,
                 receivedAt = System.DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(),
                 ball = new BallData
@@ -139,6 +140,7 @@ namespace ArGolfCoach.Visualization
                 club = new ClubData { speedMph = clubMph, faceAngleDeg = face, pathAngleDeg = path, attackAngleDeg = aoa }
             };
             ShotEvents.Publish(shot);
+            R10Receiver.SendShot(shot); // lets Chip coach test shots when the bridge is running
         }
     }
 }
