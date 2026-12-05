@@ -3,16 +3,12 @@
   "r10Id": null,
   "logDir": "logs",
   "coach": {
-    "apiKey": "paste-your-google-ai-studio-key-here",
-    "model": "gemini-3.5-flash-lite",
     "voice": "Grandpa",
     "speak": true,
+    "goal": { "type": "direction" },
     "player": {
       "handedness": "right",
-      "club": "driver",
-      "goal": "Hit straighter drives that start on line",
-      "skill": "beginner",
-      "setting": "indoor net, hitting mat"
+      "club": "7-iron"
     }
   }
 }

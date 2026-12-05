@@ -68,7 +68,7 @@ public class CoachAvatar : MonoBehaviour
         bubble.alignment = TextAlignmentOptions.Bottom;
         bubble.textWrappingMode = TextWrappingModes.Normal;
 
-        Say(new CoachMessage { mood = "cheer", message = "Chip here, your swing coach! Hit one whenever you're ready, old sport." });
+        Say(new CoachMessage { mood = "cheer", message = "Chip here, your swing coach. Hit one whenever you're ready." });
     }
 
     void Update()
@@ -165,7 +165,7 @@ public class CoachAvatar : MonoBehaviour
 
     static string Bubble(string text) => "<mark=#000000B8 padding=\"30,30,12,12\">" + text + "</mark>";
 
-    // Gemini TTS returns 16-bit mono WAV at 24 kHz (raw PCM if the header is missing).
+    // The bridge sends 16-bit WAV from macOS `say`; the rate and channels come from its header (24 kHz mono if there is none).
     static AudioClip WavToClip(byte[] b)
     {
         int rate = 24000, channels = 1, start = 0, length = b.Length;
