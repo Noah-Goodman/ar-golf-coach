@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 // Chip, the AI golf coach. Shows and speaks the coach messages the bridge sends (connector/src/coach.js).
-// Stands beside the ball, turns to face the player, flaps his mouth while talking and waves on great shots.
+// Stands beside the ball, turns to face the player, moves his jaw while talking.
 // Adds itself to the scene at Play. Replay the last tip: X on the left controller, or R in the editor.
 public class CoachAvatar : MonoBehaviour
 {
@@ -42,26 +42,20 @@ public class CoachAvatar : MonoBehaviour
         if (msg != null) inbox.Enqueue(msg);
     }
 
-    SpriteRenderer body;
+    ChipSpeechRig rig;
+    readonly float[] voiceSamples = new float[256];
+    float mouthOpen;
     TextMeshPro bubble;
     AudioSource voice;
-    Sprite idle, talk, cheer, cheerTalk;
     CoachMessage last;
-    float talkUntil, bubbleUntil, hopUntil;
-    bool cheering;
+    float talkUntil, bubbleUntil;
     string cue = "", pendingReveal = "", bubbleMessage = "";
 
     void Start()
     {
-        idle = LoadSprite("chip_idle");
-        talk = LoadSprite("chip_talk");
-        cheer = LoadSprite("chip_cheer");
-        cheerTalk = LoadSprite("chip_cheer_talk");
-
-        var chip = new GameObject("Chip");
-        chip.transform.SetParent(transform, false);
-        body = chip.AddComponent<SpriteRenderer>();
-        body.sprite = idle;
+        var prefab = Resources.Load<GameObject>("Coach/Chip");
+        rig = Instantiate(prefab, transform, false).GetComponent<ChipSpeechRig>();
+        rig.transform.localScale = Vector3.one * (height / 1.83f);
 
         voice = gameObject.AddComponent<AudioSource>();
         voice.spatialBlend = 0.5f; // partly from Chip, loud enough anywhere
@@ -115,6 +109,12 @@ public class CoachAvatar : MonoBehaviour
 
         float talkSeconds = msg.message.Split(' ').Length * 0.3f; // reading pace when there is no voice
         voice.Stop();
+        if (voice.clip != null)
+        {
+            var previous = voice.clip;
+            voice.clip = null;
+            Destroy(previous);
+        }
         if (!string.IsNullOrEmpty(msg.audio))
         {
             try
@@ -128,8 +128,6 @@ public class CoachAvatar : MonoBehaviour
 
         talkUntil = Time.time + talkSeconds;
         bubbleUntil = talkUntil + bubbleSeconds;
-        cheering = msg.mood == "cheer";
-        if (cheering) hopUntil = Time.time + 1.2f;
     }
 
     void FollowBallAndFacePlayer()
@@ -148,26 +146,24 @@ public class CoachAvatar : MonoBehaviour
 
     void Animate()
     {
-        float t = Time.time;
-        bool talking = t < talkUntil;
-        bool mouthOpen = talking && Mathf.Sin(t * 20f) > -0.2f;
-        bool waving = cheering && talking;
-        body.sprite = waving ? (mouthOpen ? cheerTalk : cheer) : (mouthOpen ? talk : idle);
+        float target = 0f;
+        if (voice.isPlaying)
+        {
+            voice.GetOutputData(voiceSamples, 0);
+            float power = 0f;
+            foreach (float sample in voiceSamples) power += sample * sample;
+            target = Mathf.Clamp01(5f * Mathf.Sqrt(power / voiceSamples.Length));
+        }
+        else if (voice.clip == null && Time.time < talkUntil)
+        {
+            target = 0.45f + 0.4f * Mathf.Sin(Time.time * 20f);
+        }
 
-        float hop = t < hopUntil ? Mathf.Abs(Mathf.Sin(t * 10f)) * 0.08f : 0f;
-        body.transform.localPosition = new Vector3(0f, hop + Mathf.Sin(t * 2f) * 0.008f, 0f);
-        body.transform.localScale = new Vector3(1f, 1f + Mathf.Sin(t * 2f) * 0.01f, 1f); // breathing
+        mouthOpen = Mathf.MoveTowards(mouthOpen, target, Time.deltaTime * 12f);
+        rig.SetMouthOpen(mouthOpen);
     }
 
     static string Bubble(string text) => "<mark=#000000B8 padding=\"30,30,12,12\">" + text + "</mark>";
-
-    Sprite LoadSprite(string name)
-    {
-        var tex = Resources.Load<Texture2D>("Coach/" + name);
-        if (tex == null) { Debug.LogError("[Coach] Missing Resources/Coach/" + name + ".png"); return null; }
-        // Pivot at his feet; pixels-per-unit chosen so he is `height` meters tall.
-        return Sprite.Create(tex, new Rect(0, 0, tex.width, tex.height), new Vector2(0.5f, 0.045f), tex.height / height);
-    }
 
     // Gemini TTS returns 16-bit mono WAV at 24 kHz (raw PCM if the header is missing).
     static AudioClip WavToClip(byte[] b)
