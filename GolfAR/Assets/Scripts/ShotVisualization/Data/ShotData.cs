@@ -20,6 +20,7 @@ namespace ArGolfCoach.Visualization
         public string type;
         public int shotId;
         public long receivedAt;   // Unix time in milliseconds
+        public string clubName;   // optional, e.g. "7-iron"; the R10 doesn't report it
         public BallData ball = new BallData();
         public ClubData club = new ClubData();
 

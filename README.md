@@ -1,5 +1,7 @@
 # Shot Visualization
 
+> **AI coach:** Chip, a talking golfer in AR who coaches every shot. Setup and testing (editor and headset): [docs/ai-coach/README.md](docs/ai-coach/README.md)
+
 Turns one launch-monitor shot into visuals for the player: the ball flight, an impact diagram at the ball, and a stats card.
 
 ## Setup (about 5 minutes)

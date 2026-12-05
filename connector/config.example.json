@@ -1,5 +1,14 @@
 {
   "port": 8765,
   "r10Id": null,
-  "logDir": "logs"
+  "logDir": "logs",
+  "coach": {
+    "voice": "Grandpa",
+    "speak": true,
+    "goal": { "type": "direction" },
+    "player": {
+      "handedness": "right",
+      "club": "7-iron"
+    }
+  }
 }

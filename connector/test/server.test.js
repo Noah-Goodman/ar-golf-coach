@@ -147,3 +147,15 @@ test('a taken port rejects with EADDRINUSE', () => withServer(async (server) => 
     return true;
   });
 }));
+
+test('a test shot sent from Unity is emitted, with zero club speed treated as no club data', async () => {
+  const server = await createBridgeServer({ port: 0 });
+  const ws = new WebSocket(`ws://127.0.0.1:${server.port}`);
+  await once(ws, 'open');
+  ws.send(JSON.stringify({ type: 'shot', shotId: 7, ball: { speedMph: 140, launchDirectionDeg: 2 }, club: { speedMph: 0, faceAngleDeg: 0 } }));
+  const [shot] = await once(server, 'shot');
+  assert.equal(shot.shotId, 7);
+  assert.deepEqual(shot.club, {});
+  ws.close();
+  await server.close();
+});
