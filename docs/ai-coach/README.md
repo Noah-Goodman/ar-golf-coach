@@ -1,37 +1,69 @@
-# Chip, the AI golf coach
+# Chip, the golf coach
 
 <img src="art/chip_idle.png" width="120" align="right" alt="Chip">
 
 Chip is a cartoon golfer who stands across the ball in AR and coaches every shot: what the ball did, why (from the R10 numbers), what to fix, and what to do on the next swing. His tip and the numbers behind it also show in a speech bubble.
 
-The coaching logic is rule-based (`connector/src/analyze.js`); Gemini only turns it into a coach's words, and the Mac's Grandpa voice speaks it. It's free with a Google AI Studio key.
+Everything Chip says comes from one file, [`connector/coaching/iron-coaching.json`](../../connector/coaching/iron-coaching.json), chosen the same way for the same shots every time; the Mac's Grandpa voice speaks it. No API key or network is needed. The advice is written for irons. Any other club gets the same advice, and the connector logs a warning saying so.
+
+## How Chip decides
+
+- [`connector/src/shotReading.js`](../../connector/src/shotReading.js) reads the shot for the golfer's hand: where it started (`pull`, `onLine`, `push`), how it curved (`none`, `draw`, `hook`, `fade`, `slice`), and what the swing path did (`outToIn`, `slightOutToIn`, `square`, `slightInToOut`, `inToOut`). A launch well below the iron window with a big loss of smash is `topped`. Anything the R10 didn't measure is `unknown` or `unmeasured`.
+- The coaching file says, for each goal and each of those shots, whether it met the goal, which miss it is (by path, where the fix depends on it), or that Chip can't judge it and asks for another.
+- [`connector/src/coachPlan.js`](../../connector/src/coachPlan.js) puts the line together. A good shot gets praise that credits the fix in progress; three in a row and the fix is done. A miss gets the shot's name, why it happened and the first fix in that miss's ladder. The same miss again gets the idea behind the fix explained, then the next fix in the ladder. Each line has two or three phrasings, used in turn so Chip doesn't repeat himself word for word.
+
+### What's in `iron-coaching.json`
+
+| Section | What it holds |
+|---|---|
+| `thresholds` | On-line start (2°), face-to-path for a gentle or big curve (1.5° / 5°), the same from sidespin when face and path weren't measured (300 / 1000 rpm), square and well-off path (1° / 3°), the iron's typical smash and launch window, and the topped test |
+| `progression` | Good shots before a fix is done (3), the miss that gets the explanation (2nd) and the one that moves to the next fix (3rd), and when Chip asks the golfer to call the shot before he tells them |
+| `outcomes` | For each start/curve, the shot's name and how to describe its flight |
+| `goals` | For each goal, its praise lines and an entry for every outcome: `met`, `miss` (one miss, or one per path class), or `observe` |
+| `misses` | Why it happened, the idea to teach (`concepts`) and the ladder of fixes to try |
+| `ladders`, `fixes` | The fixes in the order to try them. Each has what to set up and do, the next-swing cue, and its basis: a card from [the research](../ai-coach-research.md) (with its PGA source in `sources`), or `general` range instruction |
+| `lines` | The framing for each kind of reply (coach, explain, switch, stay, remind, praise, observe) |
+
+Text is written for the golfer's hand with `{drawSide}` and `{fadeSide}`, filled in as left or right. Lines also use `{called}`, `{flight}` and numbers such as `{ftp}` (face-to-path) in whole degrees. A spoken line must stay within 40 words. `npm test` checks that every goal has an entry for every shot, every reference resolves, every placeholder fills in, and every line Chip can say fits.
+
+The fixes are a draft: have a PGA professional review them before relying on them.
 
 ## Setup (once, on a Mac)
 
-1. Get a free key: [Google AI Studio](https://aistudio.google.com) > **API Keys** > **Create API key**.
-2. In `connector/`:
+1. In `connector/`:
    ```
    npm install
    cp config.example.json config.json
    ```
-3. In `config.json`, paste your key into `coach.apiKey` and set the golfer's `handedness`, `club` and `goal`. This file is git-ignored, so your key stays private.
+2. Set the golfer's `handedness` and `club` in `coach.player`, and what they're practicing in `coach.goal` (see below).
+
+## Choosing what to practice
+
+`coach.goal` in `config.json` sets what Chip judges every shot against. Restart the connector after changing it.
+
+| Goal | `coach.goal` | A good shot |
+|---|---|---|
+| Direction (the default) | `{ "type": "direction" }` | Starts on the target line and finishes near it; a gentle curve back to the target counts |
+| A shot shape | `{ "type": "shape", "targetShape": "draw" }` | The chosen shape: `straight`, `draw`, `fade`, `hook` or `slice` |
+
+Draw, fade, hook and slice follow the golfer's hand: for a right-hander a draw curves left, for a left-hander it curves right. Left and right are only confirmed on hardware for right-handed golfers; a left-hander gets the mirrored advice, which hasn't been checked against real shots.
 
 ## Test in the Unity editor
 
 1. In `connector/`, run `npm run fake` and leave it running (it should say `Coach on`).
 2. Open `GolfAR` in Unity and press **Play**. Chip appears on his own.
-3. Click the Game view and press a number key to send a test shot. Chip replies in a second or two; **R** replays his last tip.
+3. Click the Game view and press a number key to send a test shot. Chip replies as soon as the voice is ready; **R** replays his last tip.
 
-| Key | Test shot | Chip should |
+| Key | Test shot | With the direction goal, Chip should |
 |---|---|---|
 | **1** | Straight 7-iron | Praise it |
-| **2** | Push slice (driver) | Name the slice and suggest a grip check |
-| **3** | Pull hook (driver) | Name the hook and suggest a grip check |
-| **4** | Draw (7-iron) | Praise the draw |
-| **5** | Fade (wedge) | Praise the fade |
-| **6** | Topped 7-iron | Name the topped shot: "brush the grass after the ball" |
+| **2** | Push slice (driver, coached as an iron): face 8° open to a path only 2° left | Name the push slice and work on the clubface, not the path |
+| **3** | Pull hook (driver, coached as an iron): face 8° closed, path square | Name the pull hook and work on the clubface |
+| **4** | Draw (7-iron) that curves back to the line | Praise it |
+| **5** | Fade (wedge, coached as an iron) that curves back to the line | Praise it |
+| **6** | Topped 7-iron | Name the topped shot and work on contact |
 
-Press the same key a few times to hear him explain the idea, then switch to a different fix.
+Press the same key a few times: the second time he explains the idea behind the fix, the third time he moves to the next fix. With a shape goal, key **4** is a success for `draw` and a miss for `fade`.
 
 ## Test on the headset with the R10
 
@@ -44,16 +76,14 @@ The R10 doesn't report the club, so set `coach.player.club` in `config.json` and
 
 ## Changing Chip's voice
 
-Chip uses the Mac's free, instant **Grandpa** voice. For a more natural, raspy old-golfer voice, set `"voice": "gemini:Algenib"` in `config.json` (other Gemini voices: `gemini:Gacrux`, `gemini:Charon`). Trade-offs: it adds about 2–4 seconds per reply and uses your Gemini free quota (voice limits are tighter than text). If it fails or hits the limit, Chip falls back to Grandpa. Any Mac voice from `say -v '?'` also works.
+Chip uses the Mac's built-in **Grandpa** voice. Set `coach.voice` in `config.json` to any voice from `say -v '?'`, or `"speak": false` for text only.
 
 ## Troubleshooting
 
 | Terminal says | Fix |
 |---|---|
-| `Coach off` | Add your key to `coach.apiKey` in `config.json` |
-| `Gemini 400` / `403` | The key is wrong |
-| `Gemini 404` | Model retired; set `model` to the one the error names |
-| `Gemini 429` | Free limit reached; wait, or use another teammate's key |
-| `Gemini 503` | Google is busy; try again |
+| `Coach off: coach.goal…` | Fix `coach.goal` in `config.json` as the message says |
+| `Chip only has iron advice so far; coaching the driver with it.` | Expected for any club that isn't an iron |
+| `Coach failed: …` | Usually the Mac voice; check `coach.voice` is a voice from `say -v '?'` |
 
 No sound in the editor? Unmute the speaker icon at the top of the Game view.

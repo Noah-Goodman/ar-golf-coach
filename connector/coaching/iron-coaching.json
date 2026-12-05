@@ -1,0 +1,1906 @@
+{
+  "meta": {
+    "version": 1,
+    "scope": "Iron shots. Every club is coached with this advice until other clubs get their own.",
+    "reviewStatus": "draft: needs review by a PGA professional before it is relied on",
+    "sides": "Text is written for the golfer's hand: {drawSide} is the way a draw curves (left for a right-hander), {fadeSide} the way a fade curves. pull starts to the draw side, push to the fade side.",
+    "placeholders": "{drawSide} {fadeSide} {shotName} {called} {flight} {start} {ftp} {path} {label} {masteredAfter}. A capitalized name ({Called}) capitalizes the first letter. {start}, {ftp} and {path} are whole degrees, e.g. \"3 degrees\".",
+    "maxWords": 40
+  },
+  "thresholds": {
+    "onLineDeg": 2,
+    "faceToPath": { "gentleDeg": 1.5, "bigDeg": 5 },
+    "sidespin": { "gentleRpm": 300, "bigRpm": 1000 },
+    "path": { "squareDeg": 1, "wellOffDeg": 3 },
+    "iron": { "typicalSmash": 1.32, "launchWindowDeg": [14, 22] },
+    "topped": { "degBelowLaunchWindow": 4, "belowTypicalSmash": 0.15 }
+  },
+  "progression": { "masteredAfter": 3, "explainOnMiss": 2, "switchOnMiss": 3, "selfAssess": { "minStreak": 2, "everyNthShot": 3 } },
+  "keys": {
+    "outcome": "start/curve. start: pull, onLine, push, unknown. curve: none, draw, hook, fade, slice, unknown. Plus topped.",
+    "pathClass": "outToIn / slightOutToIn / square / slightInToOut / inToOut from the club path and path thresholds; unmeasured when face or path is missing.",
+    "result": "met: praise. miss: coach the named miss (by pathClass when it depends on the cause). observe: describe and ask for another."
+  },
+  "sources": {
+    "K01": {
+      "title": "PGA: start-line drill",
+      "url": "https://www.pga.com/story/3-fun-drills-to-dial-in-your-driving-chipping-and-putting"
+    },
+    "K02": {
+      "title": "PGA: face/path swing station",
+      "url": "https://www.pga.com/story/a-swing-station-setup-and-drill-to-help-fix-your-slice"
+    },
+    "K03": {
+      "title": "PGA: path practice with an alignment stick",
+      "url": "https://www.pga.com/story/how-to-fix-your-slice-with-an-alignment-stick"
+    },
+    "K04": {
+      "title": "PGA: strike-location practice",
+      "url": "https://www.pga.com/story/x-marks-the-spot-for-consistent-ball-striking-a-lesson-from-xander-schauffele"
+    },
+    "K05": { "title": "PGA: hook instruction", "url": "https://www.pga.com/story/how-to-fix-a-hook-golf-swing" },
+    "K06": {
+      "title": "PGA: low-point practice",
+      "url": "https://www.pga.com/story/pga-coach-shares-4-easy-golf-drills-to-improve-your-swing"
+    }
+  },
+  "lines": {
+    "coach": ["{Called}: it {flight}.", "{Called}. It {flight}."],
+    "explain": ["Another {shotName}.", "{Called} again."],
+    "switch": [
+      "Still {called}, so let's try something new.",
+      "That fix hasn't taken yet, so let's change it.",
+      "Let's try a different fix."
+    ],
+    "stay": ["Stick with the {label}.", "Same fix, give it a few more.", "Keep working the {label}."],
+    "remind": ["That one slipped back to {called}.", "Back to {called} on that one.", "That one got away, {called}."],
+    "credit": ["The {label} is helping.", "Nice, the {label} is working.", "That's the {label} doing its job."],
+    "mastered": [
+      "{MasteredAfter} good ones in a row: the {label} has done its job.",
+      "That's {masteredAfter} in a row, so we can put the {label} away."
+    ],
+    "quiet": ["Again.", "Same again.", "Keep that going."],
+    "selfAssess": [
+      "Before you look, did that one start left, right or straight?",
+      "Quick check before the numbers: which way did that one start?"
+    ],
+    "observe": {
+      "noStart": [
+        "It {flight}, but I couldn't read the start line. Hit another.",
+        "It {flight}, but the start line was missed. Give me another."
+      ],
+      "noCurve": [
+        "It {flight}, but I couldn't read the curve. Hit another.",
+        "It {flight}, but the curve was missed. Give me another."
+      ],
+      "noData": ["I couldn't read that one. Hit another.", "The monitor missed that one. Give me another."]
+    }
+  },
+  "outcomes": {
+    "pull/none": { "shotName": "pull", "called": "a pull", "flight": "started {drawSide} and flew straight" },
+    "pull/draw": { "shotName": "pull draw", "called": "a pull draw", "flight": "started {drawSide} and curved further {drawSide}" },
+    "pull/hook": {
+      "shotName": "pull hook",
+      "called": "a pull hook",
+      "flight": "started {drawSide} and curved hard further {drawSide}"
+    },
+    "pull/fade": { "shotName": "fade", "called": "a fade", "flight": "started {drawSide} and curved gently back {fadeSide}" },
+    "pull/slice": { "shotName": "slice", "called": "a slice", "flight": "started {drawSide} and curved hard back {fadeSide}" },
+    "pull/unknown": { "shotName": "pull", "called": "a pull", "flight": "started {drawSide}" },
+    "onLine/none": { "shotName": "straight", "called": "a straight shot", "flight": "started on line and flew straight" },
+    "onLine/draw": { "shotName": "draw", "called": "a draw", "flight": "started on line and curved gently {drawSide}" },
+    "onLine/hook": { "shotName": "hook", "called": "a hook", "flight": "started on line and curved hard {drawSide}" },
+    "onLine/fade": { "shotName": "fade", "called": "a fade", "flight": "started on line and curved gently {fadeSide}" },
+    "onLine/slice": { "shotName": "slice", "called": "a slice", "flight": "started on line and curved hard {fadeSide}" },
+    "onLine/unknown": { "shotName": "on-line start", "called": "an on-line start", "flight": "started on line" },
+    "push/none": { "shotName": "push", "called": "a push", "flight": "started {fadeSide} and flew straight" },
+    "push/draw": { "shotName": "draw", "called": "a draw", "flight": "started {fadeSide} and curved gently back {drawSide}" },
+    "push/hook": { "shotName": "hook", "called": "a hook", "flight": "started {fadeSide} and curved hard back {drawSide}" },
+    "push/fade": { "shotName": "push fade", "called": "a push fade", "flight": "started {fadeSide} and curved further {fadeSide}" },
+    "push/slice": {
+      "shotName": "push slice",
+      "called": "a push slice",
+      "flight": "started {fadeSide} and curved hard further {fadeSide}"
+    },
+    "push/unknown": { "shotName": "push", "called": "a push", "flight": "started {fadeSide}" },
+    "unknown/none": { "shotName": "straight", "called": "a straight shot", "flight": "flew straight" },
+    "unknown/draw": { "shotName": "draw", "called": "a draw", "flight": "curved gently {drawSide}" },
+    "unknown/hook": { "shotName": "hook", "called": "a hook", "flight": "curved hard {drawSide}" },
+    "unknown/fade": { "shotName": "fade", "called": "a fade", "flight": "curved gently {fadeSide}" },
+    "unknown/slice": { "shotName": "slice", "called": "a slice", "flight": "curved hard {fadeSide}" },
+    "unknown/unknown": { "shotName": "unread", "called": "an unread shot", "flight": "" },
+    "topped": { "shotName": "topped", "called": "a topped shot", "flight": "came off low and slow" }
+  },
+  "goals": {
+    "direction": {
+      "describe": "Start the ball on the target line and finish near it; a gentle curve from an on-line start counts.",
+      "praise": ["Good one. It {flight}.", "That's on target: it {flight}.", "Nice swing. It {flight}."],
+      "variations": {
+        "pull/none": { "result": "miss", "miss": "pull" },
+        "pull/draw": { "result": "miss", "miss": "pull" },
+        "pull/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "pull/fade": { "result": "miss", "miss": "pull" },
+        "pull/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "pull/unknown": { "result": "miss", "miss": "pull" },
+        "onLine/none": { "result": "met" },
+        "onLine/draw": { "result": "met" },
+        "onLine/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "onLine/fade": { "result": "met" },
+        "onLine/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "onLine/unknown": { "result": "met" },
+        "push/none": { "result": "miss", "miss": "push" },
+        "push/draw": { "result": "miss", "miss": "push" },
+        "push/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "push/fade": { "result": "miss", "miss": "push" },
+        "push/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "push/unknown": { "result": "miss", "miss": "push" },
+        "unknown/none": { "result": "observe", "reason": "noStart" },
+        "unknown/draw": { "result": "observe", "reason": "noStart" },
+        "unknown/hook": { "result": "observe", "reason": "noStart" },
+        "unknown/fade": { "result": "observe", "reason": "noStart" },
+        "unknown/slice": { "result": "observe", "reason": "noStart" },
+        "unknown/unknown": { "result": "observe", "reason": "noData" },
+        "topped": { "result": "miss", "miss": "topped" }
+      }
+    },
+    "straight": {
+      "describe": "Start on line with no curve.",
+      "praise": ["Straight at it. It {flight}.", "That's the one: it {flight}.", "Dead straight. It {flight}."],
+      "variations": {
+        "pull/none": { "result": "miss", "miss": "pull" },
+        "pull/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "pull/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "pull/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "pull/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "pull/unknown": { "result": "observe", "reason": "noCurve" },
+        "onLine/none": { "result": "met" },
+        "onLine/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "onLine/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "onLine/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "onLine/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "onLine/unknown": { "result": "observe", "reason": "noCurve" },
+        "push/none": { "result": "miss", "miss": "push" },
+        "push/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "push/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "push/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "push/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "push/unknown": { "result": "observe", "reason": "noCurve" },
+        "unknown/none": { "result": "met" },
+        "unknown/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "unknown/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "closedFace",
+            "slightOutToIn": "closedFace",
+            "square": "closedFace",
+            "slightInToOut": "closedFace",
+            "inToOut": "inToOutPath",
+            "unmeasured": "closedFaceSpin"
+          }
+        },
+        "unknown/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "unknown/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "outToInPath",
+            "slightOutToIn": "openFace",
+            "square": "openFace",
+            "slightInToOut": "openFace",
+            "inToOut": "openFace",
+            "unmeasured": "openFaceSpin"
+          }
+        },
+        "unknown/unknown": { "result": "observe", "reason": "noData" },
+        "topped": { "result": "miss", "miss": "topped" }
+      }
+    },
+    "draw": {
+      "describe": "A gentle curve toward the draw side, starting on line or out on the fade side.",
+      "praise": ["There's your draw. It {flight}.", "That's a draw: it {flight}.", "Nice draw. It {flight}."],
+      "variations": {
+        "pull/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceMatched",
+            "inToOut": "drawFaceMatched",
+            "unmeasured": "drawNoCurve"
+          }
+        },
+        "pull/draw": { "result": "miss", "miss": "pull" },
+        "pull/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawTooMuch",
+            "slightOutToIn": "drawTooMuch",
+            "square": "drawTooMuch",
+            "slightInToOut": "drawTooMuch",
+            "inToOut": "drawTooMuch",
+            "unmeasured": "drawTooMuchSpin"
+          }
+        },
+        "pull/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceOpen",
+            "inToOut": "drawFaceOpen",
+            "unmeasured": "drawWrongWay"
+          }
+        },
+        "pull/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceOpen",
+            "inToOut": "drawFaceOpen",
+            "unmeasured": "drawWrongWay"
+          }
+        },
+        "pull/unknown": { "result": "observe", "reason": "noCurve" },
+        "onLine/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceMatched",
+            "inToOut": "drawFaceMatched",
+            "unmeasured": "drawNoCurve"
+          }
+        },
+        "onLine/draw": { "result": "met" },
+        "onLine/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawTooMuch",
+            "slightOutToIn": "drawTooMuch",
+            "square": "drawTooMuch",
+            "slightInToOut": "drawTooMuch",
+            "inToOut": "drawTooMuch",
+            "unmeasured": "drawTooMuchSpin"
+          }
+        },
+        "onLine/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceOpen",
+            "inToOut": "drawFaceOpen",
+            "unmeasured": "drawWrongWay"
+          }
+        },
+        "onLine/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceOpen",
+            "inToOut": "drawFaceOpen",
+            "unmeasured": "drawWrongWay"
+          }
+        },
+        "onLine/unknown": { "result": "observe", "reason": "noCurve" },
+        "push/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceMatched",
+            "inToOut": "drawFaceMatched",
+            "unmeasured": "drawNoCurve"
+          }
+        },
+        "push/draw": { "result": "met" },
+        "push/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawTooMuch",
+            "slightOutToIn": "drawTooMuch",
+            "square": "drawTooMuch",
+            "slightInToOut": "drawTooMuch",
+            "inToOut": "drawTooMuch",
+            "unmeasured": "drawTooMuchSpin"
+          }
+        },
+        "push/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceOpen",
+            "inToOut": "drawFaceOpen",
+            "unmeasured": "drawWrongWay"
+          }
+        },
+        "push/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceOpen",
+            "inToOut": "drawFaceOpen",
+            "unmeasured": "drawWrongWay"
+          }
+        },
+        "push/unknown": { "result": "observe", "reason": "noCurve" },
+        "unknown/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceMatched",
+            "inToOut": "drawFaceMatched",
+            "unmeasured": "drawNoCurve"
+          }
+        },
+        "unknown/draw": { "result": "met" },
+        "unknown/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawTooMuch",
+            "slightOutToIn": "drawTooMuch",
+            "square": "drawTooMuch",
+            "slightInToOut": "drawTooMuch",
+            "inToOut": "drawTooMuch",
+            "unmeasured": "drawTooMuchSpin"
+          }
+        },
+        "unknown/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceOpen",
+            "inToOut": "drawFaceOpen",
+            "unmeasured": "drawWrongWay"
+          }
+        },
+        "unknown/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "drawPathOutToIn",
+            "slightOutToIn": "drawPathOutToIn",
+            "square": "drawPathSquare",
+            "slightInToOut": "drawFaceOpen",
+            "inToOut": "drawFaceOpen",
+            "unmeasured": "drawWrongWay"
+          }
+        },
+        "unknown/unknown": { "result": "observe", "reason": "noData" },
+        "topped": { "result": "miss", "miss": "topped" }
+      }
+    },
+    "hook": {
+      "describe": "A hard curve toward the draw side, starting on line or out on the fade side.",
+      "praise": [
+        "There's your hook. It {flight}.",
+        "That's a hook: it {flight}.",
+        "Big hook, just what you wanted. It {flight}."
+      ],
+      "variations": {
+        "pull/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceMatched",
+            "inToOut": "hookFaceMatched",
+            "unmeasured": "hookNoCurve"
+          }
+        },
+        "pull/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookTooLittle",
+            "slightOutToIn": "hookTooLittle",
+            "square": "hookTooLittle",
+            "slightInToOut": "hookTooLittle",
+            "inToOut": "hookTooLittle",
+            "unmeasured": "hookTooLittleSpin"
+          }
+        },
+        "pull/hook": { "result": "miss", "miss": "pull" },
+        "pull/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceOpen",
+            "inToOut": "hookFaceOpen",
+            "unmeasured": "hookWrongWay"
+          }
+        },
+        "pull/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceOpen",
+            "inToOut": "hookFaceOpen",
+            "unmeasured": "hookWrongWay"
+          }
+        },
+        "pull/unknown": { "result": "observe", "reason": "noCurve" },
+        "onLine/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceMatched",
+            "inToOut": "hookFaceMatched",
+            "unmeasured": "hookNoCurve"
+          }
+        },
+        "onLine/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookTooLittle",
+            "slightOutToIn": "hookTooLittle",
+            "square": "hookTooLittle",
+            "slightInToOut": "hookTooLittle",
+            "inToOut": "hookTooLittle",
+            "unmeasured": "hookTooLittleSpin"
+          }
+        },
+        "onLine/hook": { "result": "met" },
+        "onLine/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceOpen",
+            "inToOut": "hookFaceOpen",
+            "unmeasured": "hookWrongWay"
+          }
+        },
+        "onLine/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceOpen",
+            "inToOut": "hookFaceOpen",
+            "unmeasured": "hookWrongWay"
+          }
+        },
+        "onLine/unknown": { "result": "observe", "reason": "noCurve" },
+        "push/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceMatched",
+            "inToOut": "hookFaceMatched",
+            "unmeasured": "hookNoCurve"
+          }
+        },
+        "push/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookTooLittle",
+            "slightOutToIn": "hookTooLittle",
+            "square": "hookTooLittle",
+            "slightInToOut": "hookTooLittle",
+            "inToOut": "hookTooLittle",
+            "unmeasured": "hookTooLittleSpin"
+          }
+        },
+        "push/hook": { "result": "met" },
+        "push/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceOpen",
+            "inToOut": "hookFaceOpen",
+            "unmeasured": "hookWrongWay"
+          }
+        },
+        "push/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceOpen",
+            "inToOut": "hookFaceOpen",
+            "unmeasured": "hookWrongWay"
+          }
+        },
+        "push/unknown": { "result": "observe", "reason": "noCurve" },
+        "unknown/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceMatched",
+            "inToOut": "hookFaceMatched",
+            "unmeasured": "hookNoCurve"
+          }
+        },
+        "unknown/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookTooLittle",
+            "slightOutToIn": "hookTooLittle",
+            "square": "hookTooLittle",
+            "slightInToOut": "hookTooLittle",
+            "inToOut": "hookTooLittle",
+            "unmeasured": "hookTooLittleSpin"
+          }
+        },
+        "unknown/hook": { "result": "met" },
+        "unknown/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceOpen",
+            "inToOut": "hookFaceOpen",
+            "unmeasured": "hookWrongWay"
+          }
+        },
+        "unknown/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "hookPathOutToIn",
+            "slightOutToIn": "hookPathOutToIn",
+            "square": "hookPathSquare",
+            "slightInToOut": "hookFaceOpen",
+            "inToOut": "hookFaceOpen",
+            "unmeasured": "hookWrongWay"
+          }
+        },
+        "unknown/unknown": { "result": "observe", "reason": "noData" },
+        "topped": { "result": "miss", "miss": "topped" }
+      }
+    },
+    "fade": {
+      "describe": "A gentle curve toward the fade side, starting on line or out on the draw side.",
+      "praise": ["There's your fade. It {flight}.", "That's a fade: it {flight}.", "Nice fade. It {flight}."],
+      "variations": {
+        "pull/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceMatched",
+            "slightOutToIn": "fadeFaceMatched",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeNoCurve"
+          }
+        },
+        "pull/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceClosed",
+            "slightOutToIn": "fadeFaceClosed",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeWrongWay"
+          }
+        },
+        "pull/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceClosed",
+            "slightOutToIn": "fadeFaceClosed",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeWrongWay"
+          }
+        },
+        "pull/fade": { "result": "met" },
+        "pull/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeTooMuch",
+            "slightOutToIn": "fadeTooMuch",
+            "square": "fadeTooMuch",
+            "slightInToOut": "fadeTooMuch",
+            "inToOut": "fadeTooMuch",
+            "unmeasured": "fadeTooMuchSpin"
+          }
+        },
+        "pull/unknown": { "result": "observe", "reason": "noCurve" },
+        "onLine/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceMatched",
+            "slightOutToIn": "fadeFaceMatched",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeNoCurve"
+          }
+        },
+        "onLine/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceClosed",
+            "slightOutToIn": "fadeFaceClosed",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeWrongWay"
+          }
+        },
+        "onLine/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceClosed",
+            "slightOutToIn": "fadeFaceClosed",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeWrongWay"
+          }
+        },
+        "onLine/fade": { "result": "met" },
+        "onLine/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeTooMuch",
+            "slightOutToIn": "fadeTooMuch",
+            "square": "fadeTooMuch",
+            "slightInToOut": "fadeTooMuch",
+            "inToOut": "fadeTooMuch",
+            "unmeasured": "fadeTooMuchSpin"
+          }
+        },
+        "onLine/unknown": { "result": "observe", "reason": "noCurve" },
+        "push/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceMatched",
+            "slightOutToIn": "fadeFaceMatched",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeNoCurve"
+          }
+        },
+        "push/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceClosed",
+            "slightOutToIn": "fadeFaceClosed",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeWrongWay"
+          }
+        },
+        "push/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceClosed",
+            "slightOutToIn": "fadeFaceClosed",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeWrongWay"
+          }
+        },
+        "push/fade": { "result": "miss", "miss": "push" },
+        "push/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeTooMuch",
+            "slightOutToIn": "fadeTooMuch",
+            "square": "fadeTooMuch",
+            "slightInToOut": "fadeTooMuch",
+            "inToOut": "fadeTooMuch",
+            "unmeasured": "fadeTooMuchSpin"
+          }
+        },
+        "push/unknown": { "result": "observe", "reason": "noCurve" },
+        "unknown/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceMatched",
+            "slightOutToIn": "fadeFaceMatched",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeNoCurve"
+          }
+        },
+        "unknown/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceClosed",
+            "slightOutToIn": "fadeFaceClosed",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeWrongWay"
+          }
+        },
+        "unknown/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeFaceClosed",
+            "slightOutToIn": "fadeFaceClosed",
+            "square": "fadePathSquare",
+            "slightInToOut": "fadePathInToOut",
+            "inToOut": "fadePathInToOut",
+            "unmeasured": "fadeWrongWay"
+          }
+        },
+        "unknown/fade": { "result": "met" },
+        "unknown/slice": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "fadeTooMuch",
+            "slightOutToIn": "fadeTooMuch",
+            "square": "fadeTooMuch",
+            "slightInToOut": "fadeTooMuch",
+            "inToOut": "fadeTooMuch",
+            "unmeasured": "fadeTooMuchSpin"
+          }
+        },
+        "unknown/unknown": { "result": "observe", "reason": "noData" },
+        "topped": { "result": "miss", "miss": "topped" }
+      }
+    },
+    "slice": {
+      "describe": "A hard curve toward the fade side, starting on line or out on the draw side.",
+      "praise": [
+        "There's your slice. It {flight}.",
+        "That's a slice: it {flight}.",
+        "Big slice, just what you wanted. It {flight}."
+      ],
+      "variations": {
+        "pull/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceMatched",
+            "slightOutToIn": "sliceFaceMatched",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceNoCurve"
+          }
+        },
+        "pull/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceClosed",
+            "slightOutToIn": "sliceFaceClosed",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceWrongWay"
+          }
+        },
+        "pull/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceClosed",
+            "slightOutToIn": "sliceFaceClosed",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceWrongWay"
+          }
+        },
+        "pull/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceTooLittle",
+            "slightOutToIn": "sliceTooLittle",
+            "square": "sliceTooLittle",
+            "slightInToOut": "sliceTooLittle",
+            "inToOut": "sliceTooLittle",
+            "unmeasured": "sliceTooLittleSpin"
+          }
+        },
+        "pull/slice": { "result": "met" },
+        "pull/unknown": { "result": "observe", "reason": "noCurve" },
+        "onLine/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceMatched",
+            "slightOutToIn": "sliceFaceMatched",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceNoCurve"
+          }
+        },
+        "onLine/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceClosed",
+            "slightOutToIn": "sliceFaceClosed",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceWrongWay"
+          }
+        },
+        "onLine/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceClosed",
+            "slightOutToIn": "sliceFaceClosed",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceWrongWay"
+          }
+        },
+        "onLine/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceTooLittle",
+            "slightOutToIn": "sliceTooLittle",
+            "square": "sliceTooLittle",
+            "slightInToOut": "sliceTooLittle",
+            "inToOut": "sliceTooLittle",
+            "unmeasured": "sliceTooLittleSpin"
+          }
+        },
+        "onLine/slice": { "result": "met" },
+        "onLine/unknown": { "result": "observe", "reason": "noCurve" },
+        "push/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceMatched",
+            "slightOutToIn": "sliceFaceMatched",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceNoCurve"
+          }
+        },
+        "push/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceClosed",
+            "slightOutToIn": "sliceFaceClosed",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceWrongWay"
+          }
+        },
+        "push/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceClosed",
+            "slightOutToIn": "sliceFaceClosed",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceWrongWay"
+          }
+        },
+        "push/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceTooLittle",
+            "slightOutToIn": "sliceTooLittle",
+            "square": "sliceTooLittle",
+            "slightInToOut": "sliceTooLittle",
+            "inToOut": "sliceTooLittle",
+            "unmeasured": "sliceTooLittleSpin"
+          }
+        },
+        "push/slice": { "result": "miss", "miss": "push" },
+        "push/unknown": { "result": "observe", "reason": "noCurve" },
+        "unknown/none": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceMatched",
+            "slightOutToIn": "sliceFaceMatched",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceNoCurve"
+          }
+        },
+        "unknown/draw": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceClosed",
+            "slightOutToIn": "sliceFaceClosed",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceWrongWay"
+          }
+        },
+        "unknown/hook": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceFaceClosed",
+            "slightOutToIn": "sliceFaceClosed",
+            "square": "slicePathSquare",
+            "slightInToOut": "slicePathInToOut",
+            "inToOut": "slicePathInToOut",
+            "unmeasured": "sliceWrongWay"
+          }
+        },
+        "unknown/fade": {
+          "result": "miss",
+          "miss": {
+            "outToIn": "sliceTooLittle",
+            "slightOutToIn": "sliceTooLittle",
+            "square": "sliceTooLittle",
+            "slightInToOut": "sliceTooLittle",
+            "inToOut": "sliceTooLittle",
+            "unmeasured": "sliceTooLittleSpin"
+          }
+        },
+        "unknown/slice": { "result": "met" },
+        "unknown/unknown": { "result": "observe", "reason": "noData" },
+        "topped": { "result": "miss", "miss": "topped" }
+      }
+    }
+  },
+  "misses": {
+    "pull": {
+      "focus": "start line",
+      "concept": "flashlight",
+      "ladder": "startLinePull",
+      "cause": [
+        "It started {start} {drawSide}: the clubface pointed {drawSide} at impact.",
+        "That start comes mostly from the clubface pointing {drawSide} at impact."
+      ]
+    },
+    "push": {
+      "focus": "start line",
+      "concept": "flashlight",
+      "ladder": "startLinePush",
+      "cause": [
+        "It started {start} {fadeSide}: the clubface pointed {fadeSide} at impact.",
+        "That start comes mostly from the clubface pointing {fadeSide} at impact."
+      ]
+    },
+    "openFace": {
+      "focus": "face",
+      "concept": "steering",
+      "ladder": "faceTooOpen",
+      "cause": [
+        "The clubface was {ftp} open to your swing path.",
+        "Your face was {ftp} open to your path; that gap curves it."
+      ]
+    },
+    "openFaceSpin": {
+      "focus": "face",
+      "concept": "steering",
+      "ladder": "faceTooOpen",
+      "cause": [
+        "The {fadeSide} spin says the clubface was open to your swing path.",
+        "That curve means the face was open to your path."
+      ]
+    },
+    "outToInPath": {
+      "focus": "path",
+      "concept": "steering",
+      "ladder": "outToIn",
+      "cause": [
+        "Your path went {path} {drawSide}, out-to-in, with the face open to it.",
+        "You swung {path} out-to-in, with the face open to that path."
+      ]
+    },
+    "closedFace": {
+      "focus": "face",
+      "concept": "steering",
+      "ladder": "faceTooClosed",
+      "cause": [
+        "The clubface was {ftp} closed to your swing path.",
+        "Your face was {ftp} closed to your path; that gap curves it."
+      ]
+    },
+    "closedFaceSpin": {
+      "focus": "face",
+      "concept": "steering",
+      "ladder": "faceTooClosed",
+      "cause": [
+        "The {drawSide} spin says the clubface was closed to your swing path.",
+        "That curve means the face was closed to your path."
+      ]
+    },
+    "inToOutPath": {
+      "focus": "path",
+      "concept": "steering",
+      "ladder": "inToOut",
+      "cause": [
+        "Your path went {path} {fadeSide}, in-to-out, with the face closed to it.",
+        "You swung {path} in-to-out, with the face closed to that path."
+      ]
+    },
+    "topped": {
+      "focus": "contact",
+      "concept": "ballFirst",
+      "ladder": "topped",
+      "cause": [
+        "Low launch and low ball speed usually mean a thin strike.",
+        "Low and slow usually means the club caught the top of the ball."
+      ]
+    },
+    "drawPathSquare": {
+      "focus": "path",
+      "concept": "drawShape",
+      "ladder": "drawPath",
+      "cause": [
+        "A draw needs a path out to the {fadeSide}; yours went straight.",
+        "For a draw, swing out to the {fadeSide}, not straight down the line."
+      ]
+    },
+    "drawPathOutToIn": {
+      "focus": "path",
+      "concept": "drawShape",
+      "ladder": "drawPath",
+      "cause": [
+        "A draw needs a path out to the {fadeSide}, not {path} {drawSide}.",
+        "Your path went {path} {drawSide}; a draw needs it {fadeSide}."
+      ]
+    },
+    "drawFaceMatched": {
+      "focus": "face",
+      "concept": "drawShape",
+      "ladder": "faceTooOpen",
+      "cause": [
+        "Your path suits a draw, but the face matched it, so no curve.",
+        "Good path for a draw, but the face pointed along it."
+      ]
+    },
+    "drawFaceOpen": {
+      "focus": "face",
+      "concept": "drawShape",
+      "ladder": "faceTooOpen",
+      "cause": [
+        "Your path suits a draw; the face was {ftp} open to it.",
+        "Good path for a draw, but the face was {ftp} open to it."
+      ]
+    },
+    "drawNoCurve": {
+      "focus": "path",
+      "concept": "drawShape",
+      "ladder": "drawPath",
+      "cause": [
+        "A draw has to curve {drawSide}, and this one flew straight.",
+        "This one didn't curve, and a draw needs to turn {drawSide}."
+      ]
+    },
+    "drawWrongWay": {
+      "focus": "path",
+      "concept": "drawShape",
+      "ladder": "drawPath",
+      "cause": [
+        "A draw curves {drawSide}, and this one curved {fadeSide}.",
+        "This one turned {fadeSide}, the opposite of a draw."
+      ]
+    },
+    "drawTooMuch": {
+      "focus": "face",
+      "concept": "drawShape",
+      "ladder": "drawTooMuch",
+      "cause": [
+        "The face was {ftp} closed to your path, too much for a draw.",
+        "Too much curve: the face was {ftp} closed to your path."
+      ]
+    },
+    "drawTooMuchSpin": {
+      "focus": "face",
+      "concept": "drawShape",
+      "ladder": "drawTooMuch",
+      "cause": [
+        "That curved harder {drawSide} than a draw needs.",
+        "Too much curve: that turned {drawSide} more than a draw should."
+      ]
+    },
+    "hookPathSquare": {
+      "focus": "path",
+      "concept": "hookShape",
+      "ladder": "hookPath",
+      "cause": [
+        "A hook needs a path out to the {fadeSide}; yours went straight.",
+        "For a hook, swing out to the {fadeSide}, not straight down the line."
+      ]
+    },
+    "hookPathOutToIn": {
+      "focus": "path",
+      "concept": "hookShape",
+      "ladder": "hookPath",
+      "cause": [
+        "A hook needs a path out to the {fadeSide}, not {path} {drawSide}.",
+        "Your path went {path} {drawSide}; a hook needs it {fadeSide}."
+      ]
+    },
+    "hookFaceMatched": {
+      "focus": "face",
+      "concept": "hookShape",
+      "ladder": "faceTooOpen",
+      "cause": [
+        "Your path suits a hook, but the face matched it, so no curve.",
+        "Good path for a hook, but the face pointed along it."
+      ]
+    },
+    "hookFaceOpen": {
+      "focus": "face",
+      "concept": "hookShape",
+      "ladder": "faceTooOpen",
+      "cause": [
+        "Your path suits a hook; the face was {ftp} open to it.",
+        "Good path for a hook, but the face was {ftp} open to it."
+      ]
+    },
+    "hookNoCurve": {
+      "focus": "path",
+      "concept": "hookShape",
+      "ladder": "hookPath",
+      "cause": [
+        "A hook has to curve {drawSide}, and this one flew straight.",
+        "This one didn't curve, and a hook needs to turn {drawSide}."
+      ]
+    },
+    "hookWrongWay": {
+      "focus": "path",
+      "concept": "hookShape",
+      "ladder": "hookPath",
+      "cause": [
+        "A hook curves {drawSide}, and this one curved {fadeSide}.",
+        "This one turned {fadeSide}, the opposite of a hook."
+      ]
+    },
+    "hookTooLittle": {
+      "focus": "face",
+      "concept": "hookShape",
+      "ladder": "hookTooLittle",
+      "cause": [
+        "Only {ftp} closed to your path; a hook needs more.",
+        "Right way, but a hook needs the face more closed to your path."
+      ]
+    },
+    "hookTooLittleSpin": {
+      "focus": "face",
+      "concept": "hookShape",
+      "ladder": "hookTooLittle",
+      "cause": [
+        "That curved only gently {drawSide}; a hook needs more.",
+        "Right direction, but a hook has to turn {drawSide} harder than that."
+      ]
+    },
+    "fadePathSquare": {
+      "focus": "path",
+      "concept": "fadeShape",
+      "ladder": "fadePath",
+      "cause": [
+        "A fade needs a path out to the {drawSide}; yours went straight.",
+        "For a fade, swing out to the {drawSide}, not straight down the line."
+      ]
+    },
+    "fadePathInToOut": {
+      "focus": "path",
+      "concept": "fadeShape",
+      "ladder": "fadePath",
+      "cause": [
+        "A fade needs a path out to the {drawSide}, not {path} {fadeSide}.",
+        "Your path went {path} {fadeSide}; a fade needs it {drawSide}."
+      ]
+    },
+    "fadeFaceMatched": {
+      "focus": "face",
+      "concept": "fadeShape",
+      "ladder": "faceTooClosed",
+      "cause": [
+        "Your path suits a fade, but the face matched it, so no curve.",
+        "Good path for a fade, but the face pointed along it."
+      ]
+    },
+    "fadeFaceClosed": {
+      "focus": "face",
+      "concept": "fadeShape",
+      "ladder": "faceTooClosed",
+      "cause": [
+        "Your path suits a fade; the face was {ftp} closed to it.",
+        "Good path for a fade, but the face was {ftp} closed to it."
+      ]
+    },
+    "fadeNoCurve": {
+      "focus": "path",
+      "concept": "fadeShape",
+      "ladder": "fadePath",
+      "cause": [
+        "A fade has to curve {fadeSide}, and this one flew straight.",
+        "This one didn't curve, and a fade needs to turn {fadeSide}."
+      ]
+    },
+    "fadeWrongWay": {
+      "focus": "path",
+      "concept": "fadeShape",
+      "ladder": "fadePath",
+      "cause": [
+        "A fade curves {fadeSide}, and this one curved {drawSide}.",
+        "This one turned {drawSide}, the opposite of a fade."
+      ]
+    },
+    "fadeTooMuch": {
+      "focus": "face",
+      "concept": "fadeShape",
+      "ladder": "fadeTooMuch",
+      "cause": [
+        "The face was {ftp} open to your path, too much for a fade.",
+        "Too much curve: the face was {ftp} open to your path."
+      ]
+    },
+    "fadeTooMuchSpin": {
+      "focus": "face",
+      "concept": "fadeShape",
+      "ladder": "fadeTooMuch",
+      "cause": [
+        "That curved harder {fadeSide} than a fade needs.",
+        "Too much curve: that turned {fadeSide} more than a fade should."
+      ]
+    },
+    "slicePathSquare": {
+      "focus": "path",
+      "concept": "sliceShape",
+      "ladder": "slicePath",
+      "cause": [
+        "A slice needs a path out to the {drawSide}; yours went straight.",
+        "For a slice, swing out to the {drawSide}, not straight down the line."
+      ]
+    },
+    "slicePathInToOut": {
+      "focus": "path",
+      "concept": "sliceShape",
+      "ladder": "slicePath",
+      "cause": [
+        "A slice needs a path out to the {drawSide}, not {path} {fadeSide}.",
+        "Your path went {path} {fadeSide}; a slice needs it {drawSide}."
+      ]
+    },
+    "sliceFaceMatched": {
+      "focus": "face",
+      "concept": "sliceShape",
+      "ladder": "faceTooClosed",
+      "cause": [
+        "Your path suits a slice, but the face matched it, so no curve.",
+        "Good path for a slice, but the face pointed along it."
+      ]
+    },
+    "sliceFaceClosed": {
+      "focus": "face",
+      "concept": "sliceShape",
+      "ladder": "faceTooClosed",
+      "cause": [
+        "Your path suits a slice; the face was {ftp} closed to it.",
+        "Good path for a slice, but the face was {ftp} closed to it."
+      ]
+    },
+    "sliceNoCurve": {
+      "focus": "path",
+      "concept": "sliceShape",
+      "ladder": "slicePath",
+      "cause": [
+        "A slice has to curve {fadeSide}, and this one flew straight.",
+        "This one didn't curve, and a slice needs to turn {fadeSide}."
+      ]
+    },
+    "sliceWrongWay": {
+      "focus": "path",
+      "concept": "sliceShape",
+      "ladder": "slicePath",
+      "cause": [
+        "A slice curves {fadeSide}, and this one curved {drawSide}.",
+        "This one turned {drawSide}, the opposite of a slice."
+      ]
+    },
+    "sliceTooLittle": {
+      "focus": "face",
+      "concept": "sliceShape",
+      "ladder": "sliceTooLittle",
+      "cause": [
+        "Only {ftp} open to your path; a slice needs more.",
+        "Right way, but a slice needs the face more open to your path."
+      ]
+    },
+    "sliceTooLittleSpin": {
+      "focus": "face",
+      "concept": "sliceShape",
+      "ladder": "sliceTooLittle",
+      "cause": [
+        "That curved only gently {fadeSide}; a slice needs more.",
+        "Right direction, but a slice has to turn {fadeSide} harder than that."
+      ]
+    }
+  },
+  "concepts": {
+    "flashlight": [
+      "The ball starts close to where the clubface points at impact, like a flashlight beam.",
+      "Think of the clubface as a flashlight: the ball starts where it shines."
+    ],
+    "steering": [
+      "Your clubface steers the ball: point it off your swing path and it curves.",
+      "The curve comes from the gap between where the face points and the path."
+    ],
+    "ballFirst": [
+      "An iron needs the ball first, then the ground, so the loft can lift it.",
+      "Hit down on the ball and let the loft do the lifting."
+    ],
+    "drawShape": [
+      "A draw comes from swinging out to the {fadeSide} with the face just {drawSide} of that.",
+      "For a draw, swing out to the {fadeSide} with the face just {drawSide} of your path."
+    ],
+    "hookShape": [
+      "A hook comes from swinging out to the {fadeSide} with the face well {drawSide} of that.",
+      "For a hook, swing out to the {fadeSide} with the face well {drawSide} of your path."
+    ],
+    "fadeShape": [
+      "A fade comes from swinging out to the {drawSide} with the face just {fadeSide} of that.",
+      "For a fade, swing out to the {drawSide} and keep the face just {fadeSide} of your path."
+    ],
+    "sliceShape": [
+      "A slice comes from swinging out to the {drawSide} with the face well {fadeSide} of that.",
+      "For a slice, swing out to the {drawSide} and keep the face well {fadeSide} of your path."
+    ]
+  },
+  "ladders": {
+    "startLinePull": ["alignmentClub", "aimSpot", "ballPositionBack", "teeGate"],
+    "startLinePush": ["alignmentClub", "aimSpot", "ballPositionForward", "teeGate"],
+    "faceTooOpen": ["faceFirst", "gripCheckOpen", "toeUp", "halfSwingRelease"],
+    "faceTooClosed": ["gripCheckClosed", "faceFirst", "holdOff", "halfSwingHold"],
+    "outToIn": ["bodyAlignOutToIn", "headcoverOutside", "pathStickFadeSide", "slowRehearsal"],
+    "inToOut": ["bodyAlignInToOut", "headcoverInside", "pathStickDrawSide", "slowRehearsal"],
+    "drawPath": ["drawSetup", "pathStickFadeSide", "headcoverOutside"],
+    "hookPath": ["hookSetup", "pathStickFadeSide", "headcoverOutside"],
+    "fadePath": ["fadeSetup", "pathStickDrawSide", "headcoverInside"],
+    "slicePath": ["sliceSetup", "pathStickDrawSide", "headcoverInside"],
+    "drawTooMuch": ["smallerDrawSetup", "smoothTempo"],
+    "fadeTooMuch": ["smallerFadeSetup", "smoothTempo"],
+    "hookTooLittle": ["hookSetup", "toePassHeel"],
+    "sliceTooLittle": ["sliceSetup", "holdOff"],
+    "topped": ["chestOverBall", "lineDrill", "strikeMap", "smoothTempo"]
+  },
+  "fixes": {
+    "alignmentClub": {
+      "label": "alignment check",
+      "basis": "research",
+      "card": "K01",
+      "cue": "toes parallel to the club",
+      "say": [
+        "Lay a club along your toes, aimed at the target, toes parallel to it.",
+        "Set a club along your toes pointing at the target, and line your toes up."
+      ],
+      "cueLine": ["Toes parallel to the club.", "Check your toes against the club again."]
+    },
+    "aimSpot": {
+      "label": "aim spot",
+      "basis": "research",
+      "card": "K01",
+      "cue": "start it over the spot",
+      "say": [
+        "Pick a spot a foot ahead of the ball on your target line, and start it over the spot.",
+        "Find a mark a foot ahead of the ball, on line with the target, and start it over that."
+      ],
+      "cueLine": ["Start it over the spot.", "Eyes on the spot, start it over it."]
+    },
+    "ballPositionBack": {
+      "label": "ball position",
+      "basis": "general",
+      "cue": "ball in the middle",
+      "say": [
+        "Move the ball back a ball-width, to the middle of your stance.",
+        "Play the ball one ball-width further back, right in the middle of your stance."
+      ],
+      "cueLine": ["Ball in the middle of your stance.", "Check the ball is in the middle."]
+    },
+    "ballPositionForward": {
+      "label": "ball position",
+      "basis": "general",
+      "cue": "ball a touch forward",
+      "say": [
+        "Move the ball forward about a ball-width, just ahead of the middle of your stance.",
+        "Play the ball one ball-width further forward than the middle of your stance."
+      ],
+      "cueLine": ["Ball a touch forward.", "Check the ball is a touch forward."]
+    },
+    "teeGate": {
+      "label": "tee gate",
+      "basis": "research",
+      "card": "K01",
+      "cue": "start it through the gate",
+      "say": [
+        "Set two tees a foot ahead of the ball, a few inches apart, and start it through the gate.",
+        "Push two tees in a foot ahead of the ball, a hand apart, and start it between them."
+      ],
+      "cueLine": ["Start it through the gate.", "Through the gate."]
+    },
+    "faceFirst": {
+      "label": "clubface aim",
+      "basis": "research",
+      "card": "K02",
+      "cue": "face first, then grip",
+      "say": [
+        "At address, set the clubface square to the target before you take your grip.",
+        "Square the clubface to the target first, then build your grip around it."
+      ],
+      "cueLine": ["Face first, then grip.", "Set the face, then the grip."]
+    },
+    "gripCheckOpen": {
+      "label": "grip check",
+      "basis": "general",
+      "cue": "two or three knuckles",
+      "say": [
+        "Let's check your grip: on your front hand you should see two or three knuckles.",
+        "Let's check your front hand at address: two or three knuckles should show."
+      ],
+      "cueLine": ["Two or three knuckles.", "Check for two or three knuckles."]
+    },
+    "gripCheckClosed": {
+      "label": "grip check",
+      "basis": "research",
+      "card": "K05",
+      "cue": "no more than three knuckles",
+      "say": [
+        "Let's check your grip: your front hand should show no more than three knuckles.",
+        "Let's check your front hand: if four knuckles show, turn it toward the target."
+      ],
+      "cueLine": ["No more than three knuckles.", "Check your knuckles before you swing."]
+    },
+    "toeUp": {
+      "label": "toe-up drill",
+      "basis": "general",
+      "cue": "toe up, toe up",
+      "say": [
+        "Make hip-high swings with the toe of the club pointing at the sky, back and through.",
+        "Swing to hip height and back, with the toe of the club pointing up on both sides."
+      ],
+      "cueLine": ["Toe up, toe up.", "Toe up on both sides."]
+    },
+    "halfSwingRelease": {
+      "label": "half-swing release",
+      "basis": "research",
+      "card": "K02",
+      "cue": "turn the toe over",
+      "say": [
+        "Hit a few half swings and feel the toe of the club turn over through impact.",
+        "Make a few half swings, feeling the toe pass the heel just after impact."
+      ],
+      "cueLine": ["Turn the toe over.", "Let the toe turn over."]
+    },
+    "holdOff": {
+      "label": "hold-off finish",
+      "basis": "general",
+      "cue": "face to the sky at the finish",
+      "say": [
+        "Make three-quarter swings and finish with the clubface pointing at the sky.",
+        "Swing to three-quarters and hold the finish with the face looking up at the sky."
+      ],
+      "cueLine": ["Face to the sky at the finish.", "Hold the face up at the finish."]
+    },
+    "halfSwingHold": {
+      "label": "half-swing hold",
+      "basis": "research",
+      "card": "K02",
+      "cue": "face at the target longer",
+      "say": [
+        "Hit a few half swings, keeping the clubface looking at the target past impact.",
+        "Make a few half swings and keep the face pointed at the target a little longer."
+      ],
+      "cueLine": ["Face at the target longer.", "Keep the face on the target."]
+    },
+    "bodyAlignOutToIn": {
+      "label": "body alignment",
+      "basis": "research",
+      "card": "K03",
+      "cue": "swing out to the {fadeSide}",
+      "say": [
+        "Check your feet aim at the target, not {drawSide}, then swing out to the {fadeSide}.",
+        "Feet aimed at the target, not {drawSide} of it, and swing out to the {fadeSide}."
+      ],
+      "cueLine": ["Swing out to the {fadeSide}.", "Feet at the target, swing out to the {fadeSide}."]
+    },
+    "bodyAlignInToOut": {
+      "label": "body alignment",
+      "basis": "research",
+      "card": "K03",
+      "cue": "swing through to the {drawSide}",
+      "say": [
+        "Check your feet aim at the target, not {fadeSide}, then swing through to the {drawSide}.",
+        "Feet aimed at the target, not {fadeSide} of it, and swing through to the {drawSide}."
+      ],
+      "cueLine": ["Swing through to the {drawSide}.", "Feet at the target, swing through to the {drawSide}."]
+    },
+    "headcoverOutside": {
+      "label": "headcover drill",
+      "basis": "research",
+      "card": "K03",
+      "cue": "miss the headcover",
+      "say": [
+        "Set a headcover just outside the ball, on the far side, a few inches behind it, and miss it.",
+        "Put a headcover a few inches behind the ball on the far side, and swing so you miss it."
+      ],
+      "cueLine": ["Miss the headcover.", "Swing inside the headcover."]
+    },
+    "headcoverInside": {
+      "label": "headcover drill",
+      "basis": "research",
+      "card": "K03",
+      "cue": "miss the headcover",
+      "say": [
+        "Set a headcover on your side of the ball, a few inches behind it, and miss it.",
+        "Put a headcover a few inches behind the ball on your side, and swing so you miss it."
+      ],
+      "cueLine": ["Miss the headcover.", "Keep the club off the headcover."]
+    },
+    "pathStickFadeSide": {
+      "label": "path stick",
+      "basis": "research",
+      "card": "K03",
+      "cue": "swing along the stick",
+      "say": [
+        "Lay an alignment stick past the ball, pointing a little {fadeSide} of the target, and swing along it.",
+        "Put a stick on the ground aimed just {fadeSide} of the target and swing along it."
+      ],
+      "cueLine": ["Swing along the stick.", "Follow the stick."]
+    },
+    "pathStickDrawSide": {
+      "label": "path stick",
+      "basis": "research",
+      "card": "K03",
+      "cue": "swing along the stick",
+      "say": [
+        "Lay an alignment stick past the ball, pointing a little {drawSide} of the target, and swing along it.",
+        "Put a stick on the ground aimed just {drawSide} of the target and swing along it."
+      ],
+      "cueLine": ["Swing along the stick.", "Follow the stick."]
+    },
+    "slowRehearsal": {
+      "label": "slow rehearsal",
+      "basis": "research",
+      "card": "K03",
+      "cue": "slow along the stick",
+      "say": [
+        "Keep the stick down: make three slow swings along it, then hit one at half speed.",
+        "Leave the stick there, rehearse three slow swings along it, then hit one at half speed."
+      ],
+      "cueLine": ["Slow along the stick.", "Rehearse slow, then hit it."]
+    },
+    "drawSetup": {
+      "label": "draw setup",
+      "basis": "general",
+      "cue": "swing out to the {fadeSide}",
+      "say": [
+        "Aim your feet a little {fadeSide}, clubface at the target, and swing out to the {fadeSide}.",
+        "Feet a little {fadeSide}, face at the target, then swing along your feet."
+      ],
+      "cueLine": ["Swing out to the {fadeSide}.", "Along your feet, out to the {fadeSide}."]
+    },
+    "hookSetup": {
+      "label": "hook setup",
+      "basis": "general",
+      "cue": "let the toe pass the heel",
+      "say": [
+        "Aim your feet well {fadeSide}, clubface at the target, and let the toe pass the heel.",
+        "Feet well {fadeSide}, face at the target, and let the toe pass the heel."
+      ],
+      "cueLine": ["Let the toe pass the heel.", "Toe past the heel."]
+    },
+    "fadeSetup": {
+      "label": "fade setup",
+      "basis": "general",
+      "cue": "swing along your toe line",
+      "say": [
+        "Aim your feet a little {drawSide}, clubface at the target, and swing along your toe line.",
+        "Feet a little {drawSide}, face at the target, then swing along your feet."
+      ],
+      "cueLine": ["Swing along your toe line.", "Along your feet."]
+    },
+    "sliceSetup": {
+      "label": "slice setup",
+      "basis": "general",
+      "cue": "hold the face open",
+      "say": [
+        "Aim your feet well {drawSide}, clubface at the target, and hold the face open.",
+        "Feet well {drawSide}, face at the target, and hold the face open through the finish."
+      ],
+      "cueLine": ["Hold the face open.", "Keep the face open through the finish."]
+    },
+    "smallerDrawSetup": {
+      "label": "smaller draw setup",
+      "basis": "general",
+      "cue": "swing out to the {fadeSide}",
+      "say": [
+        "Keep the draw setup, but aim your feet only slightly {fadeSide} of the target.",
+        "Same draw setup, with your feet just a touch {fadeSide} of the target."
+      ],
+      "cueLine": ["Just a touch out to the {fadeSide}.", "Smaller setup, same swing."]
+    },
+    "smallerFadeSetup": {
+      "label": "smaller fade setup",
+      "basis": "general",
+      "cue": "swing along your toe line",
+      "say": [
+        "Keep the fade setup, but aim your feet only slightly {drawSide} of the target.",
+        "Same fade setup, with your feet just a touch {drawSide} of the target."
+      ],
+      "cueLine": ["Just a touch {drawSide} with your feet.", "Smaller setup, same swing."]
+    },
+    "smoothTempo": {
+      "label": "smooth tempo",
+      "basis": "general",
+      "cue": "smooth, and hold the finish",
+      "say": [
+        "Make a smooth 80 percent swing and hold your finish.",
+        "Swing at about 80 percent and hold your finish until the ball lands."
+      ],
+      "cueLine": ["Smooth, and hold the finish.", "Eighty percent and hold it."]
+    },
+    "toePassHeel": {
+      "label": "toe-over drill",
+      "basis": "general",
+      "cue": "let the toe pass the heel",
+      "say": [
+        "Make hip-high swings and let the toe of the club pass the heel through impact.",
+        "Swing to hip height and feel the toe pass the heel just after impact."
+      ],
+      "cueLine": ["Let the toe pass the heel.", "Toe past the heel."]
+    },
+    "chestOverBall": {
+      "label": "chest-over-ball drill",
+      "basis": "general",
+      "cue": "chest over the ball",
+      "say": [
+        "Ball in the middle of your stance, and keep your chest over it through impact.",
+        "Ball in the middle, and keep your chest over the ball through impact."
+      ],
+      "cueLine": ["Chest over the ball.", "Stay over the ball."]
+    },
+    "lineDrill": {
+      "label": "brush drill",
+      "basis": "research",
+      "card": "K06",
+      "cue": "brush the mat past the ball",
+      "say": [
+        "Lay a tee flat beside the ball and make half swings that brush the mat just past it.",
+        "Put a tee on the mat beside the ball and make half swings that touch down just after it."
+      ],
+      "cueLine": ["Brush the mat past the ball.", "Touch down after the ball."]
+    },
+    "strikeMap": {
+      "label": "strike map",
+      "basis": "research",
+      "card": "K04",
+      "cue": "find the center of the face",
+      "say": [
+        "Spray foot powder on the clubface, hit three half swings, and check where the marks land.",
+        "Put impact tape on the face, hit three half swings, and look at where you made contact."
+      ],
+      "cueLine": ["Find the center of the face.", "Check the mark after each one."]
+    }
+  }
+}
