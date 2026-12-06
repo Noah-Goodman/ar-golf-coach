@@ -41,6 +41,8 @@ npm start
 
 Startup prints the WebSocket URL, the packet log path and whether a saved R10 id exists. After that every line is timestamped: R10 state, battery and errors, headset attach/detach, adb reverse applied, WebSocket client connect/disconnect, and one line per shot. Ctrl+C stops cleanly; a second Ctrl+C exits immediately.
 
+`npm start -- --user <name>` also saves every shot and Chip's feedback to `usertesting/<name>/` for user testing; see [the coach guide](../docs/ai-coach/README.md#saving-shots-for-user-testing).
+
 Every raw notification is logged to `logs/<timestamp>.jsonl` as `{"t": <unix ms>, "char": "...", "hex": "..."}`.
 
 `config.json` (see `config.example.json`):
@@ -56,10 +58,10 @@ Every raw notification is logged to `logs/<timestamp>.jsonl` as `{"t": <unix ms>
 Neither tool needs an R10. Both accept `--port <n>` to override `config.port`, so they can run beside each other or beside the bridge.
 
 ```
-npm run fake -- [--interval <seconds>] [--no-club] [--seed <n>] [--port <n>]
+npm run fake -- [--interval <seconds>] [--no-club] [--seed <n>] [--port <n>] [--user <name>]
 ```
 
-Serves a `ready` status and a made-up shot each time you press Enter, and every `--interval` seconds if given. About one shot in four has no club data, unless `--no-club` makes them all club-less. `--seed` makes the sequence repeatable. Shots go through the same unit and sign code as live data.
+Serves a `ready` status and a made-up shot each time you press Enter, and every `--interval` seconds if given. About one shot in four has no club data, unless `--no-club` makes them all club-less. `--seed` makes the sequence repeatable. `--user` saves the session as `npm start -- --user` does. Shots go through the same unit and sign code as live data.
 
 ```
 npm run replay -- <file.jsonl> [--print] [--speed <factor>] [--fast] [--port <n>]

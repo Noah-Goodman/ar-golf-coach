@@ -74,6 +74,32 @@ Press the same key a few times: the second time he explains the idea behind the 
 
 The R10 doesn't report the club, so set `coach.player.club` in `config.json` and restart when the golfer switches clubs.
 
+## Saving shots for user testing
+
+Start the connector with the participant's name and every shot of the session is saved with Chip's feedback:
+
+```
+npm start -- --user P07
+```
+
+(`npm run fake -- --user P07` works the same way in the editor.)
+
+Shots go to `usertesting/<name>/session-<date>_<time>/` at the top of the repo, one file per shot: `shot-001.json`, `shot-002.json`, and so on, numbered from 1 in each session. A new session folder starts every time the connector starts, so a participant who comes back keeps their earlier sessions. Names keep letters, digits, `-` and `_`; anything else becomes `-` (`"Alice Smith"` saves as `Alice-Smith`).
+
+Each file is written the moment the shot arrives and rewritten when Chip's reply is ready, so stopping mid-session loses nothing. It holds:
+
+| Field | What it is |
+|---|---|
+| `shotNumber` | The shot's number in this session |
+| `user`, `session` | The participant's folder and the session's folder |
+| `savedAt`, `feedbackAt` | When the shot arrived and when Chip replied |
+| `goal`, `player` | `coach.goal` and `coach.player` from `config.json` |
+| `shot` | The shot as the headset received it |
+| `feedback` | What Chip said (`message`), the shot's name, whether it met the goal, the fix's focus and cue, and the numbers behind it. `null` until he replies |
+| `feedbackError` | Only when coaching the shot failed |
+
+Test shots sent from Unity with the number keys are saved too. `usertesting/` is in `.gitignore`, so participant data stays on this Mac.
+
 ## Changing Chip's voice
 
 Chip uses the Mac's built-in **Grandpa** voice. Set `coach.voice` in `config.json` to any voice from `say -v '?'`, or `"speak": false` for text only.

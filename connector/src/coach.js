@@ -9,6 +9,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { clubType, goalKey, readShot, shotFacts } from './shotReading.js';
 import { createPlanner } from './coachPlan.js';
+import { createSessionRecorder } from './userTesting.js';
 
 const run = promisify(execFile);
 const SHAPES = ['straight', 'draw', 'fade', 'hook', 'slice'];
@@ -69,15 +70,31 @@ async function say(text, voice) {
 }
 
 // Wires a coach to a bridge server: "thinking" right away, then Chip's reply.
-export function attachCoach(server, config, log) {
-  let coach;
+// With options.user, every shot and its reply is also saved for user testing (see userTesting.js);
+// options.rootDir and options.now are for tests.
+export function attachCoach(server, config, log, { user, rootDir, now } = {}) {
+  let coach = null;
   try {
     coach = createCoach(config.coach);
+    log(`Coach on (goal: ${describeGoal(coach.goal)})`);
   } catch (err) {
     log(`Coach off: ${err.message}`, 'warn');
-    return () => {};
   }
-  log(`Coach on (goal: ${describeGoal(coach.goal)})`);
+
+  let recorder = null;
+  if (user !== undefined) {
+    recorder = createSessionRecorder({
+      user,
+      context: { goal: coach?.goal ?? config.coach?.goal ?? null, player: config.coach?.player ?? null },
+      onError: (message) => log(message, 'error'),
+      ...(rootDir ? { rootDir } : {}),
+      ...(now ? { now } : {}),
+    });
+    log(`User testing: saving every shot to ${recorder.dir}`);
+  }
+
+  if (!coach) return async (shot) => { recorder?.recordShot(shot); };
+
   const warned = new Set();
   const warnClub = (name) => {
     if (!name || clubType(name) === 'iron' || warned.has(name)) return;
@@ -86,14 +103,18 @@ export function attachCoach(server, config, log) {
   };
   warnClub(config.coach?.player?.club);
   return async (shot) => {
+    const saved = recorder?.recordShot(shot);
     warnClub(shot.clubName);
     server.sendShot({ v: 1, type: 'coach', shotId: shot.shotId, mood: 'thinking', message: '' });
     try {
       const msg = await coach.coachShot(shot);
       log(`Chip [${msg.feedbackType}]: ${msg.message}`);
       server.sendShot(msg);
+      saved?.recordFeedback(msg);
     } catch (err) {
       log(`Coach failed: ${err.message}`, 'warn');
+      saved?.recordFailure(err);
     }
+    if (saved) log(`Saved shot ${saved.shotNumber} of the session: ${saved.file}`);
   };
 }

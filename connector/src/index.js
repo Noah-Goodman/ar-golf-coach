@@ -2,6 +2,7 @@
 // Wiring and terminal output only; decoding lives in decode.js and toMessage.js.
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { parseArgs } from 'node:util';
 import { CONFIG_PATH, loadConfig, saveConfig, resolveLogDir } from './config.js';
 import { createPacketLog } from './log.js';
 import { createBridgeServer } from './server.js';
@@ -9,8 +10,23 @@ import { createAdbReverse } from './adb.js';
 import { R10 } from './r10.js';
 import { toShotMessage, toStatusMessage } from './toMessage.js';
 import { attachCoach } from './coach.js';
+import { userFolderName } from './userTesting.js';
 
 const SHUTDOWN_TIMEOUT_MS = 5000;
+const USAGE = 'usage: node src/index.js [--user <name>]   (--user saves every shot and Chip\'s feedback to usertesting/<name>/)';
+
+// --user <name>: the user-testing participant, or undefined when not testing.
+export function parseCli(args) {
+  const { values } = parseArgs({
+    args,
+    options: {
+      user: { type: 'string' },
+      help: { type: 'boolean', short: 'h', default: false },
+    },
+  });
+  if (values.user !== undefined) userFolderName(values.user); // throws on a name with no letters or digits
+  return { user: values.user, help: values.help };
+}
 
 function pad2(n) {
   return String(n).padStart(2, '0');
@@ -73,6 +89,18 @@ export function formatStatusLine(state) {
 }
 
 async function main() {
+  let args;
+  try {
+    args = parseCli(process.argv.slice(2));
+  } catch (err) {
+    console.error(`${err.message}\n${USAGE}`);
+    process.exit(1);
+  }
+  if (args.help) {
+    console.log(USAGE);
+    process.exit(0);
+  }
+
   let r10 = null;
   let adb = null;
   let server = null;
@@ -121,7 +149,8 @@ async function main() {
     ? `Saved R10 id: ${config.r10Id}`
     : `No saved R10 id in ${CONFIG_PATH}: starting pairing.`);
 
-  const coachShot = attachCoach(server, config, say);
+  const coachShot = attachCoach(server, config, say, { user: args.user });
+  if (args.user === undefined) say('User testing off: start with -- --user <name> to save every shot.');
   server.on('shot', (shot) => { say(`Test shot ${shot.shotId} from Unity`); coachShot(shot); });
 
   server.on('client', ({ connected, remoteAddress }) => {
