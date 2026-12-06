@@ -19,3 +19,6 @@ GolfAR/.idea/
 connector/node_modules/
 connector/config.json
 connector/logs/
+
+# User-testing sessions: participant data, kept local
+usertesting/

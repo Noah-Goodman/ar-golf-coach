@@ -1,6 +1,6 @@
 // Serves v1 status and shot messages with no R10 attached.
 //
-//   node tools/fake-shots.js [--interval <seconds>] [--no-club] [--seed <n>] [--port <n>]
+//   node tools/fake-shots.js [--interval <seconds>] [--no-club] [--seed <n>] [--port <n>] [--user <name>]
 //
 // Press Enter for a shot. Shots are RawShot objects passed through toShotMessage, so they
 // take the same unit and sign path as live data.
@@ -12,8 +12,9 @@ import { createAdbReverse } from '../src/adb.js';
 import { FLAG } from '../src/decode.js';
 import { toShotMessage, toStatusMessage } from '../src/toMessage.js';
 import { attachCoach } from '../src/coach.js';
+import { userFolderName } from '../src/userTesting.js';
 
-const USAGE = 'usage: node tools/fake-shots.js [--interval <seconds>] [--no-club] [--seed <n>] [--port <n>]';
+const USAGE = 'usage: node tools/fake-shots.js [--interval <seconds>] [--no-club] [--seed <n>] [--port <n>] [--user <name>]';
 const DEG = Math.PI / 180;
 
 function fail(message) {
@@ -30,6 +31,7 @@ function parseCli() {
         'no-club': { type: 'boolean', default: false },
         seed: { type: 'string' },
         port: { type: 'string' },
+        user: { type: 'string' },
         help: { type: 'boolean', short: 'h', default: false },
       },
     }));
@@ -48,7 +50,14 @@ function parseCli() {
   if (port !== null && !(Number.isInteger(port) && port >= 1 && port <= 65535)) {
     fail(`--port must be an integer from 1 to 65535\n${USAGE}`);
   }
-  return { interval, noClub: values['no-club'], seed, port };
+  if (values.user !== undefined) {
+    try {
+      userFolderName(values.user);
+    } catch (err) {
+      fail(`${err.message}\n${USAGE}`);
+    }
+  }
+  return { interval, noClub: values['no-club'], seed, port, user: values.user };
 }
 
 // mulberry32: small seeded PRNG returning floats in [0, 1).
@@ -157,7 +166,7 @@ async function main() {
 
   send(toStatusMessage({ connected: true, ready: true, state: 'ready', error: null, batteryPct: 100, firmware: 'fake' }));
 
-  const coachShot = attachCoach(server, config, (m) => console.log(`${stamp()}  ${m}`));
+  const coachShot = attachCoach(server, config, (m) => console.log(`${stamp()}  ${m}`), { user: args.user });
   server.on('shot', (shot) => { console.log(`${stamp()}  test shot ${shot.shotId} from Unity`); coachShot(shot); });
   const shoot = () => {
     const shot = toShotMessage(nextRawShot(), Date.now());
