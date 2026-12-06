@@ -14,11 +14,12 @@ using UnityEngine.InputSystem;
 // The setup card (SetupPanel, left of the stat tiles) shows the steps, the "Show target line"
 // checkbox and, after setup, Re-mark ball / Re-aim buttons. B or Y restarts from step 1.
 // The cards and the stat grid stay put in the room; point at the bar under one and hold the
-// trigger to move it. The shot card's Show/Hide lines button, the grid's Edit stats button and,
+// trigger to move it. Chip moves the same way: point at him and hold the trigger to walk him across
+// the floor to a spot that is easier to see. The shot card's Show/Hide lines button, the grid's Edit stats button and,
 // while the stat menu is open, the tiles are clicked the same way as the setup card's controls.
 // A fires a mock shot once setup is done.
 // In the Editor with no headset, the camera is put at a golfer's eye height, setup is skipped,
-// and the mouse clicks the card controls and drags the cards by their bars.
+// and the mouse clicks the card controls and drags the cards by their bars and Chip.
 public class BallPlacer : MonoBehaviour
 {
     [Tooltip("OVRCameraRig > RightControllerAnchor. Filled from the camera rig if empty.")]
@@ -62,6 +63,7 @@ public class BallPlacer : MonoBehaviour
     LineRenderer ray, reticle, directionLine;
     Transform previewDot, ballDot;
     GrabHandle dragging;
+    CoachAvatar draggingCoach;
     bool dragLeft; // which controller is dragging
 
     void Start()
@@ -134,7 +136,7 @@ public class BallPlacer : MonoBehaviour
         if (mockShots && step == SetupPanel.Step.Done && OVRInput.GetDown(OVRInput.Button.One, OVRInput.Controller.RTouch))
             mockShots.FirePreset(Random.Range(0, 6));
 
-        if (dragging != null)
+        if (dragging != null || draggingCoach != null)
         {
             Transform dragHand = dragLeft ? leftController : rightController;
             bool held = OVRInput.Get(OVRInput.Button.PrimaryIndexTrigger,
@@ -148,11 +150,11 @@ public class BallPlacer : MonoBehaviour
         if (hand == null) return;
         var pointer = new Ray(hand.position, hand.forward);
 
-        // The cards take the ray first, in every step.
+        // The cards and Chip take the ray first, in every step.
         if (PointAtCards(pointer, maxRayDistance, pulled, out Vector3 cardPoint))
         {
             DrawRay(pointer.origin, cardPoint, RayColor);
-            if (dragging != null) dragLeft = leftActive;
+            if (dragging != null || draggingCoach != null) dragLeft = leftActive;
             return;
         }
 
@@ -189,7 +191,7 @@ public class BallPlacer : MonoBehaviour
         var mouse = Mouse.current;
         if (cam == null || mouse == null) return;
         var pointer = cam.ScreenPointToRay(mouse.position.ReadValue());
-        if (dragging != null)
+        if (dragging != null || draggingCoach != null)
         {
             if (mouse.leftButton.isPressed && ContinueDrag(pointer)) return;
             EndDrag();
@@ -198,8 +200,8 @@ public class BallPlacer : MonoBehaviour
 #endif
     }
 
-    // Finds the nearest card or card handle on the ray, highlights it, and acts on a trigger
-    // pull: a handle starts a drag, a card control or stat tile is clicked. True when a card is hit.
+    // Finds the nearest card, card handle or Chip on the ray, highlights it, and acts on a trigger
+    // pull: a handle or Chip starts a drag, a card control or stat tile is clicked. True when one is hit.
     bool PointAtCards(Ray pointer, float maxDistance, bool pulled, out Vector3 point)
     {
         GrabHandle hit = null;
@@ -212,12 +214,34 @@ public class BallPlacer : MonoBehaviour
             if (part == GrabHandle.Part.None || d >= nearest) continue;
             hit = h; hitPart = part; point = p; nearest = d;
         }
+        CoachAvatar coach = CoachAvatar.Active;
+        bool onCoach = false;
+        if (coach != null)
+        {
+            onCoach = coach.Raycast(pointer, maxDistance, out Vector3 coachPoint, out float coachDistance) && coachDistance < nearest;
+            coach.SetHover(onCoach);
+            if (onCoach)
+            {
+                hit = null;
+                hitPart = GrabHandle.Part.None;
+                point = coachPoint;
+            }
+        }
         foreach (var h in GrabHandle.All) h.SetHover(h == hit && hitPart == GrabHandle.Part.Handle);
 
         bool onCard = hit != null && hitPart == GrabHandle.Part.Card;
         var element = onCard && hit == panel.Handle ? panel.ElementAt(point) : SetupPanel.Element.None;
         bool statsControl = statsPanel != null && statsPanel.Hover(onCard ? hit : null, point);
         panel.SetHover(element);
+        if (onCoach)
+        {
+            if (pulled)
+            {
+                draggingCoach = coach;
+                draggingCoach.BeginDrag(pointer, point);
+            }
+            return true;
+        }
         if (hit == null) return false;
 
         if (pulled)
@@ -236,8 +260,10 @@ public class BallPlacer : MonoBehaviour
     bool ContinueDrag(Ray pointer)
     {
         Camera cam = Camera.main;
-        if (dragging == null || !dragging.isActiveAndEnabled || cam == null) return false;
-        Vector3 grab = dragging.Drag(pointer, cam.transform.position);
+        Vector3 grab;
+        if (draggingCoach != null && draggingCoach.isActiveAndEnabled) grab = draggingCoach.Drag(pointer);
+        else if (dragging != null && dragging.isActiveAndEnabled && cam != null) grab = dragging.Drag(pointer, cam.transform.position);
+        else return false;
         DrawRay(pointer.origin, grab, RayColor);
         return true;
     }
@@ -245,7 +271,9 @@ public class BallPlacer : MonoBehaviour
     void EndDrag()
     {
         if (dragging != null) dragging.EndDrag();
+        if (draggingCoach != null) draggingCoach.EndDrag();
         dragging = null;
+        draggingCoach = null;
     }
 
     void Click(SetupPanel.Element element)
