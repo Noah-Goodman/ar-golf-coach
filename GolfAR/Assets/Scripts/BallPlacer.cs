@@ -50,6 +50,9 @@ public class BallPlacer : MonoBehaviour
     static readonly Color RayColor = new Color(1f, 1f, 1f, 0.8f);
     static readonly Color RayNoHitColor = new Color(1f, 1f, 1f, 0.25f);
     const float BallRadius = 0.0215f;
+    // The dots are small and red so the real ball stays visible under them.
+    const float DotDiameter = BallRadius * 2f / 5f;
+    static readonly Color DotColor = Color.red;
 
     SetupPanel.Step step = SetupPanel.Step.MarkBall;
     bool editorPreview;
@@ -57,7 +60,7 @@ public class BallPlacer : MonoBehaviour
     EnvironmentRaycastManager depth;
     SetupPanel panel;
     LineRenderer ray, reticle, directionLine;
-    Transform ghostBall;
+    Transform previewDot, ballDot;
     GrabHandle dragging;
     bool dragLeft; // which controller is dragging
 
@@ -89,9 +92,11 @@ public class BallPlacer : MonoBehaviour
 
         Material mat = lineMaterial != null ? lineMaterial : VizUtil.DefaultLineMaterial;
         ray = VizUtil.CreateLine("Controller Ray", transform, mat, RayColor, 0.004f);
-        reticle = VizUtil.CreateLine("Ray Reticle", transform, mat, VizColors.Good, 0.006f);
+        reticle = VizUtil.CreateLine("Ray Reticle", transform, mat, Color.white, 0.003f);
         directionLine = VizUtil.CreateLine("Target Direction Line", transform, mat, VizColors.Target, 0.02f);
-        ghostBall = CreateGhostBall();
+        previewDot = CreateDot("Ball Preview Dot", transform);
+        ballDot = CreateDot("Ball Marker Dot", ballAnchor);
+        ballDot.localPosition = Vector3.up * DotDiameter * 0.5f;
 
         panel = gameObject.AddComponent<SetupPanel>();
         panel.Build(statsPanel);
@@ -102,7 +107,9 @@ public class BallPlacer : MonoBehaviour
     {
         ray.positionCount = 0;
         reticle.positionCount = 0;
-        ghostBall.gameObject.SetActive(false);
+        previewDot.gameObject.SetActive(false);
+        // While marking, the preview dot shows where the ball will go instead.
+        ballDot.gameObject.SetActive(step != SetupPanel.Step.MarkBall);
 
         if (editorPreview) EditorMouse();
         else Headset();
@@ -303,25 +310,24 @@ public class BallPlacer : MonoBehaviour
         ray.SetPosition(1, to);
     }
 
-    // Ring on the surface plus a ball-sized preview of where the ball will be marked.
+    // Ball-sized white ring on the surface with the red dot in its middle.
     void ShowReticle(Vector3 point, Vector3 normal)
     {
         Quaternion onSurface = Quaternion.FromToRotation(Vector3.up, normal);
-        VizUtil.SetCircle(reticle, point + normal * 0.002f, onSurface, 0.04f, 32);
-        ghostBall.gameObject.SetActive(true);
-        ghostBall.position = point + normal * BallRadius;
+        VizUtil.SetCircle(reticle, point + normal * 0.002f, onSurface, BallRadius, 32);
+        previewDot.gameObject.SetActive(true);
+        previewDot.position = point + normal * DotDiameter * 0.5f;
     }
 
-    Transform CreateGhostBall()
+    Transform CreateDot(string name, Transform parent)
     {
-        var ball = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-        ball.name = "Ball Preview";
-        Destroy(ball.GetComponent<Collider>());
-        ball.transform.SetParent(transform, false);
-        ball.transform.localScale = Vector3.one * BallRadius * 2f;
-        var r = ball.GetComponent<Renderer>();
-        if (r != null) r.material.color = VizColors.Good;
-        ball.SetActive(false);
-        return ball.transform;
+        var dot = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        dot.name = name;
+        Destroy(dot.GetComponent<Collider>());
+        dot.transform.SetParent(parent, false);
+        dot.transform.localScale = Vector3.one * DotDiameter;
+        var r = dot.GetComponent<Renderer>();
+        if (r != null) r.material.color = DotColor;
+        return dot.transform;
     }
 }
