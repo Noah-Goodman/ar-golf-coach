@@ -2,7 +2,7 @@
 
 <img src="art/chip_idle.png" width="120" align="right" alt="Chip">
 
-Chip is a cartoon golfer who stands across the ball in AR and coaches every shot: what the ball did, why (from the R10 numbers), what to fix, and what to do on the next swing. His tip and the numbers behind it also show in a speech bubble.
+Chip is a cartoon golfer who stands across the ball in AR and coaches every shot: what the ball did, why (from the R10 numbers), what to fix, and what to do on the next swing. His tip and the numbers behind it also show in a speech bubble. If he is hard to see, point the controller ray at him and hold the trigger to walk him to a better spot (drag him with the mouse in the editor); he keeps that spot relative to the ball.
 
 Everything Chip says comes from one file, [`connector/coaching/iron-coaching.json`](../../connector/coaching/iron-coaching.json), chosen the same way for the same shots every time; the Mac's Grandpa voice speaks it. No API key or network is needed. The advice is written for irons. Any other club gets the same advice, and the connector logs a warning saying so.
 

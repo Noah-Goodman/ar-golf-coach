@@ -8,6 +8,8 @@ using UnityEngine.InputSystem;
 
 // Chip, the AI golf coach. Shows and speaks the coach messages the bridge sends (connector/src/coach.js).
 // Stands beside the ball, turns to face the player, moves his jaw while talking.
+// Point the ray at him and hold the trigger to walk him somewhere easier to see (BallPlacer drives
+// the ray); he keeps that spot relative to the ball when it is re-marked or re-aimed.
 // Adds itself to the scene at Play. Replay the last tip: X on the left controller, or R in the editor.
 public class CoachAvatar : MonoBehaviour
 {
@@ -25,6 +27,12 @@ public class CoachAvatar : MonoBehaviour
     }
 
     static readonly ConcurrentQueue<CoachMessage> inbox = new ConcurrentQueue<CoachMessage>();
+    static readonly Color RingColor = new Color(1f, 1f, 1f, 0.45f);
+    static readonly Color RingHoverColor = new Color(1f, 1f, 1f, 0.95f);
+    const float RingRadius = 0.35f;
+
+    /// <summary>The coach in the scene, for BallPlacer's ray. Null until he is enabled.</summary>
+    public static CoachAvatar Active { get; private set; }
 
     // Adds Chip to any scene that doesn't already have him, standing beside the BallAnchor.
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -50,12 +58,28 @@ public class CoachAvatar : MonoBehaviour
     CoachMessage last;
     float talkUntil, bubbleUntil;
     string cue = "", pendingReveal = "", bubbleMessage = "";
+    Renderer[] bodyRenderers;
+    LineRenderer ring;
+    bool hover;
+    float holdDistance;
+    Vector3 grabOffset; // from his feet to the grabbed point, flat on the floor
+
+    public bool IsHeld { get; private set; }
+
+    void OnEnable() { Active = this; }
+    void OnDisable()
+    {
+        if (Active == this) Active = null;
+        IsHeld = false;
+    }
 
     void Start()
     {
         var prefab = Resources.Load<GameObject>("Coach/Chip");
         rig = Instantiate(prefab, transform, false).GetComponent<ChipSpeechRig>();
         rig.transform.localScale = Vector3.one * (height / 1.83f);
+        bodyRenderers = rig.GetComponentsInChildren<Renderer>();
+        ring = VizUtil.CreateLine("Move Ring", transform, VizUtil.DefaultLineMaterial, RingColor, 0.012f);
 
         voice = gameObject.AddComponent<AudioSource>();
         voice.spatialBlend = 0.5f; // partly from Chip, loud enough anywhere
@@ -79,6 +103,7 @@ public class CoachAvatar : MonoBehaviour
         if (replay && last != null) Say(last);
 
         FollowBallAndFacePlayer();
+        DrawRing();
         Animate();
         if (pendingReveal != "" && Time.time > talkUntil + 2f)
         {
@@ -142,6 +167,49 @@ public class CoachAvatar : MonoBehaviour
         Vector3 away = transform.position - cam.transform.position;
         away.y = 0f;
         if (away.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.LookRotation(away, Vector3.up);
+    }
+
+    /// <summary>How far along the ray it meets his body, if it does.</summary>
+    public bool Raycast(Ray ray, float maxDistance, out Vector3 point, out float distance)
+    {
+        point = Vector3.zero;
+        distance = 0f;
+        if (bodyRenderers == null || bodyRenderers.Length == 0) return false;
+        Bounds body = bodyRenderers[0].bounds;
+        foreach (var r in bodyRenderers) body.Encapsulate(r.bounds);
+        if (!body.IntersectRay(ray, out distance) || distance > maxDistance) return false;
+        point = ray.GetPoint(distance);
+        return true;
+    }
+
+    public void SetHover(bool on) { hover = on; }
+
+    public void BeginDrag(Ray ray, Vector3 point)
+    {
+        IsHeld = true;
+        holdDistance = Vector3.Distance(ray.origin, point);
+        grabOffset = Vector3.ProjectOnPlane(point - transform.position, Vector3.up);
+    }
+
+    /// <summary>Slides him across the floor so the grabbed spot stays on the ray. Returns that spot.</summary>
+    public Vector3 Drag(Ray ray)
+    {
+        Vector3 grab = ray.GetPoint(holdDistance);
+        Vector3 feet = grab - grabOffset;
+        feet.y = transform.position.y;
+        transform.position = feet;
+        if (ballAnchor != null) offsetFromBall = Quaternion.Inverse(ballAnchor.rotation) * (feet - ballAnchor.position);
+        return grab;
+    }
+
+    public void EndDrag() { IsHeld = false; }
+
+    // A ring at his feet while the ray is on him, so he reads as something to grab.
+    void DrawRing()
+    {
+        if (!hover && !IsHeld) { ring.positionCount = 0; return; }
+        VizUtil.SetColor(ring, IsHeld ? RingHoverColor : RingColor);
+        VizUtil.SetCircle(ring, transform.position + Vector3.up * 0.005f, Quaternion.identity, RingRadius, 40);
     }
 
     void Animate()
